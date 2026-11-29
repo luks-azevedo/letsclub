@@ -53,4 +53,4 @@ horizontal em 375 px; todos os links do WhatsApp com o número e as mensagens ce
 - [ ] **Eventos:** fotos e dados (nome, data, local) dos que devem aparecer.
 - [ ] **Cidade e locais/horários dos treinos** (rodapé e dados estruturados).
 - [ ] Validar as 4 etapas da jornada e os planos/valores reais.
-- [ ] **Repositório GitHub e domínio** → preencher `domain` em `src/config/site.ts`.
+- [x] Publicado em https://letsclub.apresenta.workers.dev (repo luks-azevedo/letsclub). Trocar `domain` se houver domínio próprio.

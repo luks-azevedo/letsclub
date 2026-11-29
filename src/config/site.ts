@@ -8,7 +8,7 @@ export const site = {
   tagline: 'Corrida · Fortalecimento · Nutrição',
   description: 'Assessoria esportiva com tudo o que você precisa para evoluir na corrida.',
   /** Endereço publicado (ex.: 'https://letsclub.apresenta.workers.dev'). Ativa canonical, OG absoluto e sitemap. */
-  domain: '',
+  domain: 'https://letsclub.apresenta.workers.dev',
   contact: {
     /** DDI + DDD + número, só dígitos */
     whatsapp: '5531972476235',
