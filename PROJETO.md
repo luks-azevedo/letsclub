@@ -27,18 +27,19 @@ npm run build      # astro check + build estático em dist/
 
 - **Cores oficiais medidas na logo:** laranja `#FC652E`, pink `#EA27C1` (prevalecem sobre as do prompt).
 - **Tipografia:** Barlow Condensed 800 itálico (títulos) + Manrope (textos), servidas pelo próprio site.
-- **Hero 2.5D (provisória):** foto real da Cássia recortada (`npx hyperframes remove-background`), fundo com a atleta
-  removida (inpaint) e dessaturado. A aproximação segue perspectiva real (tamanho ∝ 1/distância), sem prender o
-  scroll (seção alta + sticky). Com "reduzir movimento", a hero vira estática.
-  **Para a versão com vídeo:** trocar o `<img data-runner>` por um `<canvas>` desenhando o frame
-  `Math.round(p * (n - 1))` — o resto (progresso `p`, linha, km, chegada) continua igual.
+- **Hero "THE RUN" — tipografia + percurso** (escolhida pelo cliente entre 5 propostas; a versão 2.5D com foto
+  ficou suave demais com fotos de ~540 px). Título gigante, painel de corrida (distância, pace ilustrativo 5'15"/km,
+  tempo) que corre com o scroll, linha de percurso pink/laranja com marcas de 1 a 5 km, os três pilares (Corrida,
+  Fortalecimento, Nutrição) como checkpoints e chegada aos 5 km com o trio da equipe. Scroll nativo (seção alta +
+  sticky); estática com "reduzir movimento". Evolução futura sugerida: hero em formato "Stories" ou vídeo em loop
+  quando houver vídeos originais.
 - **Header:** lockup horizontal montado com o ícone + nome da logo oficial (mesmos arquivos, só lado a lado) — aprovar.
 - **Planos:** conceituais (pedido do briefing), com aviso visível na seção e asterisco nos preços.
 - **Parceiros e cupons:** transcritos dos posts oficiais; logos recortadas dos posts (provisórias).
 
 ## Medições (build de produção, Lighthouse mobile)
 
-Desempenho 100 · Acessibilidade 100 · Boas práticas 93 (foto da atleta em baixa resolução) · SEO 100. Sem overflow
+Desempenho 98 · Acessibilidade 100 · Boas práticas 100 · SEO 100. Sem overflow
 horizontal em 375 px; todos os links do WhatsApp com o número e as mensagens certas; cópia de cupom testada com clique real.
 
 ## Pendências (materiais e confirmações)

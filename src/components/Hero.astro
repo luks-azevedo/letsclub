@@ -1,111 +1,110 @@
 ---
 /**
- * Hero "THE RUN" — controlada pelo scroll (sem prender a rolagem: seção alta + sticky).
+ * Hero "THE RUN" — tipografia + percurso (a marca é a protagonista).
  *
- * Versão 2.5D com foto real: fundo (sem a atleta) + atleta recortada que se aproxima em perspectiva,
- * linha de percurso SVG, marcadores de km e, na chegada, a equipe.
- * Quando houver o vídeo do corredor, troque o <img data-runner> por um <canvas> com a sequência de
- * frames — o restante (progresso, linha, marcadores, chegada) continua igual.
- *
- * PROVISÓRIO: imagens de origem com ~500 px (prints do Instagram).
+ * Scroll nativo (seção alta + sticky, nada é travado). Conforme a pessoa rola:
+ *  START    → título gigante, painel de corrida (distância / pace / tempo) zerado, CTAs.
+ *  MOVEMENT → a linha de percurso pink/laranja se desenha, o contador corre e os três pilares
+ *             (Corrida, Fortalecimento, Nutrição) passam como checkpoints de km.
+ *  ARRIVAL  → 5,00 km: "O seu ritmo. A nossa equipe." com o trio da equipe; a linha sai pela
+ *             esquerda e continua em "A Let's".
+ * Com "reduzir movimento": tudo estático no estado inicial.
  */
 import { getImage } from 'astro:assets';
 import { site } from '../config/site';
 import { whatsappUrl } from '../lib/whatsapp';
-import bgSrc from '../assets/img/hero-bg.jpg';
-import runnerSrc from '../assets/img/hero-runner.png';
 import teamSrc from '../assets/img/team-cut.png';
 
-const bg = await getImage({ src: bgSrc, format: 'webp', quality: 72 });
-const runner = await getImage({ src: runnerSrc, format: 'webp', quality: 82 });
 const team = await getImage({ src: teamSrc, format: 'webp', quality: 82 });
-const runnerRatio = (runnerSrc.width / runnerSrc.height).toFixed(4);
 const wa = whatsappUrl(site.whatsappMessages.general);
+const pillars = [
+  { km: '02', word: 'Corrida', fs: '17vw' },
+  { km: '03', word: 'Fortalecimento', fs: '11.2vw' },
+  { km: '04', word: 'Nutrição', fs: '16.5vw' },
+];
+const markers = [1, 2, 3, 4, 5];
 ---
 
 <section id="inicio" class="hero" data-hero aria-label="Início">
-  <div class="hero__sticky">
-    <!-- Fundo: estrada (a atleta foi removida da foto) -->
-    <img
-      src={bg.src}
-      width={bgSrc.width}
-      height={bgSrc.height}
-      alt=""
-      class="hero__bg"
-      data-bg
-      fetchpriority="high"
-      decoding="async"
-    />
-    <div class="hero__shade" data-shade></div>
-
-    <!-- Linha de percurso -->
+  <div class="hero__sticky grain">
+    <!-- Percurso -->
     <svg class="hero__route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
       <defs>
-        <linearGradient id="route-grad" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id="route-grad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="100">
           <stop offset="0" stop-color="#EA27C1"></stop>
           <stop offset="1" stop-color="#FC652E"></stop>
         </linearGradient>
       </defs>
-      <path
-        class="hero__route-ghost"
-        d="M47 58 C 47.6 66, 44 74, 33 84 S 12 98, 4 106"
-        vector-effect="non-scaling-stroke"
-      ></path>
-      <path
-        class="hero__route-line"
-        data-route
-        d="M47 58 C 47.6 66, 44 74, 33 84 S 12 98, 4 106"
-        vector-effect="non-scaling-stroke"
-      ></path>
+      <path class="hero__route-ghost" data-route-ghost d="M 4 16 C 55 13, 97 22, 88 40 S 10 50, 18 66 S 95 76, 72 88 S 5.4 93, 5.4 106" vector-effect="non-scaling-stroke"></path>
+      <path class="hero__route-line" data-route d="M 4 16 C 55 13, 97 22, 88 40 S 10 50, 18 66 S 95 76, 72 88 S 5.4 93, 5.4 106" vector-effect="non-scaling-stroke"></path>
     </svg>
     <span class="hero__dot" data-dot aria-hidden="true"></span>
+    {
+      markers.map((m) => (
+        <span class="hero__mk" data-mk={m} aria-hidden="true">
+          {m}k
+        </span>
+      ))
+    }
 
-    <!-- Atleta -->
-    <img
-      src={runner.src}
-      width={runnerSrc.width}
-      height={runnerSrc.height}
-      alt="Atleta da Let's Club correndo em direção à câmera de braços abertos"
-      class="hero__runner"
-      data-runner
-      style={`--ratio:${runnerRatio}`}
-      decoding="async"
-    />
+    <!-- Painel de corrida -->
+    <dl class="hud" aria-hidden="true">
+      <div>
+        <dt>Distância</dt>
+        <dd><span data-km>0,00</span><small>km</small></dd>
+      </div>
+      <div>
+        <dt>Pace</dt>
+        <dd>5'15"<small>/km</small></dd>
+      </div>
+      <div>
+        <dt>Tempo</dt>
+        <dd data-time>00:00</dd>
+      </div>
+    </dl>
 
-    <!-- Fase 1: START -->
-    <div class="hero__copy wrap" data-copy>
-      <p class="kicker">Corrida · Fortalecimento · Nutrição</p>
-      <h1 class="display h-xl mt-4">
-        Todo começo<br />é um <span class="text-pink">movimento.</span>
+    <!-- START -->
+    <div class="start wrap" data-start>
+      <h1 class="start__title display" aria-label="Todo começo é um movimento.">
+        <span class="start__line" data-line="-1">Todo</span>
+        <span class="start__line" data-line="1">começo</span>
+        <span class="start__line" data-line="-1">é um</span>
+        <span class="start__line text-pink" data-line="1">movimento.</span>
       </h1>
-      <p class="hero__lead">Treino, acompanhamento e uma equipe que corre com você em cada etapa.</p>
-      <div class="mt-7 flex flex-col gap-3 sm:flex-row">
-        <a href={wa} target="_blank" rel="noopener noreferrer" class="btn btn-pink">
-          Quero fazer parte
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
-        </a>
-        <a href="#a-lets" class="btn btn-ghost">
-          Conheça a Let's
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"></path></svg>
-        </a>
+      <div class="start__foot" data-foot>
+        <p class="kicker">Corrida · Fortalecimento · Nutrição</p>
+        <p class="start__lead">Treino, acompanhamento e uma equipe que corre com você em cada etapa.</p>
+        <div class="mt-6 flex flex-col gap-3 sm:flex-row">
+          <a href={wa} target="_blank" rel="noopener noreferrer" class="btn btn-pink">
+            Quero fazer parte
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+          </a>
+          <a href="#a-lets" class="btn btn-ghost">
+            Conheça a Let's
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"></path></svg>
+          </a>
+        </div>
       </div>
     </div>
 
-    <!-- Marcadores de quilometragem -->
-    <ol class="hero__km" aria-hidden="true">
-      <li data-km="0.18">01 km</li>
-      <li data-km="0.42">02 km</li>
-      <li data-km="0.66">03 km</li>
-      <span class="hero__km-bar"><i data-km-fill></i></span>
-    </ol>
+    <!-- MOVEMENT: pilares como checkpoints -->
+    <div class="pillars" aria-hidden="true">
+      {
+        pillars.map((p, i) => (
+          <div class="pillar" data-pillar={i}>
+            <span class="pillar__km">km {p.km}</span>
+            <span class="pillar__word display" style={`--fs:${p.fs}`}>
+              {p.word}
+            </span>
+          </div>
+        ))
+      }
+    </div>
 
-    <p class="hero__hint" data-hint aria-hidden="true">
-      <span class="hero__hint-line"></span>Role para correr
-    </p>
-
-    <!-- Fase 3: ARRIVAL -->
-    <div class="hero__arrival" data-arrival>
-      <h2 class="display h-lg hero__arrival-title">
+    <!-- ARRIVAL -->
+    <div class="arrival" data-arrival>
+      <p class="arrival__km display" aria-hidden="true"><span>5,00 km</span> · chegada</p>
+      <h2 class="display arrival__title">
         O seu ritmo.<br /><span class="text-pink">A nossa equipe.</span>
       </h2>
       <img
@@ -113,24 +112,25 @@ const wa = whatsappUrl(site.whatsappMessages.general);
         width={teamSrc.width}
         height={teamSrc.height}
         alt="Maria, Cássia e Pedro, da equipe Let's Club, correndo lado a lado"
-        class="hero__team"
-        data-team
+        class="arrival__team"
         loading="lazy"
         decoding="async"
       />
     </div>
+
+    <p class="hero__hint" data-hint aria-hidden="true"><span></span>Role para correr</p>
   </div>
 </section>
 
 <style>
   .hero {
     position: relative;
-    height: 250svh;
+    height: 270svh;
     background: var(--color-night);
   }
   @media (min-width: 64rem) {
     .hero {
-      height: 280vh;
+      height: 290vh;
     }
   }
   .hero__sticky {
@@ -139,226 +139,302 @@ const wa = whatsappUrl(site.whatsappMessages.general);
     height: 100svh;
     overflow: hidden;
     isolation: isolate;
-    --vp-x: 47%;
-    --vp-y: 58%;
-  }
-
-  .hero__bg {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: 47% 58%;
-    transform-origin: 47% 58%;
-    will-change: transform;
-    z-index: -3;
-  }
-  .hero__shade {
-    position: absolute;
-    inset: 0;
-    z-index: -2;
     background:
-      radial-gradient(60% 45% at 47% 58%, rgb(11 11 13 / 0) 0%, rgb(11 11 13 / 0.6) 100%),
-      linear-gradient(to bottom, rgb(11 11 13 / 0.85) 0%, rgb(11 11 13 / 0.2) 35%, rgb(11 11 13 / 0.25) 60%, rgb(11 11 13 / 0.95) 100%);
-    opacity: var(--shade, 1);
-  }
-  .hero__shade::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: var(--color-night);
-    opacity: var(--dark, 0.55);
+      linear-gradient(to bottom, transparent 0 calc(100% - 1px), rgb(244 241 237 / 0.04) 0) 0 0 / 100% 12.5%,
+      var(--color-night);
   }
 
+  /* Percurso */
   .hero__route {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
-    z-index: -1;
     overflow: visible;
+    z-index: 0;
   }
   .hero__route-ghost {
     fill: none;
-    stroke: rgb(244 241 237 / 0.12);
-    stroke-width: 2;
-    stroke-dasharray: 4 8;
+    stroke: rgb(244 241 237 / 0.14);
+    stroke-width: 1.5;
+    stroke-dasharray: 3 7;
   }
   .hero__route-line {
     fill: none;
     stroke: url(#route-grad);
-    stroke-width: 5;
+    stroke-width: 7;
     stroke-linecap: round;
+    stroke-linejoin: round;
   }
   .hero__dot {
     position: absolute;
     left: 0;
     top: 0;
-    width: 14px;
-    height: 14px;
-    margin: -7px 0 0 -7px;
+    z-index: 3;
+    width: 16px;
+    height: 16px;
+    margin: -8px 0 0 -8px;
     border-radius: 999px;
-    background: var(--color-orange);
-    box-shadow: 0 0 0 5px rgb(252 101 46 / 0.25);
-    z-index: 1;
+    background: var(--color-bone);
+    border: 4px solid var(--color-orange);
     will-change: transform;
   }
-
-  .hero__runner {
+  .hero__mk {
     position: absolute;
     left: 0;
     top: 0;
-    height: 92svh;
-    width: auto;
-    aspect-ratio: var(--ratio);
-    transform-origin: 50% 100%;
-    will-change: transform, opacity;
-    z-index: 0;
-    filter: drop-shadow(0 30px 40px rgb(0 0 0 / 0.5));
+    z-index: 1;
+    padding: 0.15rem 0.45rem;
+    border-radius: 6px;
+    background: var(--color-night);
+    border: 1.5px solid rgb(244 241 237 / 0.2);
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 800;
+    font-size: 0.85rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: rgb(244 241 237 / 0.45);
+    transform: translate(-50%, -50%);
+    transition:
+      color 0.25s,
+      border-color 0.25s,
+      background-color 0.25s;
+  }
+  .hero__mk:global(.is-on) {
+    color: var(--color-night);
+    background: var(--color-orange);
+    border-color: var(--color-orange);
   }
 
-  .hero__copy {
+  /* Painel de corrida */
+  .hud {
     position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    padding-top: 6.25rem;
-    z-index: 2;
-    will-change: transform, opacity;
+    top: 4.6rem;
+    left: 1.25rem;
+    right: 1.25rem;
+    z-index: 4;
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1fr;
+    border-top: 1px solid rgb(244 241 237 / 0.16);
+    border-bottom: 1px solid rgb(244 241 237 / 0.16);
+  }
+  @media (min-width: 48rem) {
+    .hud {
+      left: 2.5rem;
+      right: 2.5rem;
+      top: 5.75rem;
+    }
   }
   @media (min-width: 64rem) {
-    .hero__copy {
-      justify-content: center;
-      padding-top: 4rem;
-    }
-    .hero__copy > * {
-      max-width: 36rem;
+    .hud {
+      left: auto;
+      width: 30rem;
     }
   }
-  .hero__lead {
-    margin-top: 1.25rem;
-    max-width: 26rem;
+  .hud > div {
+    padding: 0.55rem 0;
+  }
+  .hud > div + div {
+    padding-left: 0.85rem;
+    border-left: 1px solid rgb(244 241 237 / 0.16);
+  }
+  .hud dt {
+    font-size: 0.6875rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-mute);
+  }
+  .hud dd {
+    margin-top: 0.1rem;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 800;
+    font-size: 1.65rem;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .hud dd small {
+    margin-left: 0.2rem;
+    font-size: 0.85rem;
+    color: var(--color-mute);
+  }
+  .hud dd [data-km] {
+    color: var(--color-orange);
+  }
+
+  /* START */
+  .start {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-top: 9.5rem;
+    padding-bottom: 1.5rem;
+  }
+  @media (min-width: 64rem) {
+    .start {
+      padding-top: 7rem;
+      padding-bottom: 3rem;
+      justify-content: center;
+      gap: 2.5rem;
+    }
+  }
+  .start__title {
+    display: flex;
+    flex-direction: column;
+    font-size: clamp(4rem, 18vw, 10.5rem);
+    line-height: 0.86;
+  }
+  .start__line {
+    display: block;
+    will-change: transform, opacity;
+  }
+  .start__foot {
+    will-change: opacity, transform;
+  }
+  @media (min-width: 64rem) {
+    .start__foot {
+      max-width: 30rem;
+    }
+  }
+  .start__lead {
+    margin-top: 0.75rem;
+    max-width: 24rem;
     font-size: 1.0625rem;
-    line-height: 1.55;
+    line-height: 1.5;
     color: rgb(244 241 237 / 0.88);
   }
 
-  .hero__km {
-    position: absolute;
-    right: 1.25rem;
-    bottom: 5.5rem;
-    z-index: 2;
-    display: grid;
-    gap: 0.9rem;
-    padding-right: 1.1rem;
-    font-family: var(--font-display);
-    font-style: italic;
-    font-weight: 700;
-    font-size: 1rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: rgb(244 241 237 / 0.35);
-  }
-  @media (min-width: 64rem) {
-    .hero__km {
-      right: 2.5rem;
-      top: 50%;
-      bottom: auto;
-      transform: translateY(-50%);
-      font-size: 1.25rem;
-    }
-  }
-  .hero__km li {
-    transition: color 0.3s;
-  }
-  .hero__km li:global(.is-on) {
-    color: var(--color-bone);
-  }
-  .hero__km-bar {
-    position: absolute;
-    top: 0.25rem;
-    bottom: 0.25rem;
-    right: 0;
-    width: 2px;
-    background: rgb(244 241 237 / 0.15);
-  }
-  .hero__km-bar i {
+  /* Pilares */
+  .pillars {
     position: absolute;
     inset: 0;
-    background: linear-gradient(var(--color-pink), var(--color-orange));
-    transform-origin: top;
-    transform: scaleY(var(--kmfill, 0));
+    z-index: 2;
+    pointer-events: none;
+  }
+  .pillar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    padding: 0 1.25rem;
+    transform: translateY(-50%);
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+  @media (min-width: 48rem) {
+    .pillar {
+      padding: 0 2.5rem;
+    }
+  }
+  .pillar__km {
+    display: inline-block;
+    padding: 0.25rem 0.6rem;
+    border-radius: 6px;
+    background: var(--color-orange);
+    color: var(--color-night);
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 800;
+    font-size: 1rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .pillar__word {
+    display: block;
+    margin-top: 0.5rem;
+    font-size: min(var(--fs), 10rem);
+    line-height: 0.86;
+    text-shadow: 0 0 30px var(--color-night);
+  }
+
+  /* ARRIVAL */
+  .arrival {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 9.25rem;
+    text-align: center;
+    pointer-events: none;
+    opacity: 0;
+    background: linear-gradient(to bottom, rgb(11 11 13 / 0.92), rgb(11 11 13 / 0.6) 55%, rgb(11 11 13 / 0.2));
+  }
+  @media (min-width: 64rem) {
+    .arrival {
+      padding-top: 8rem;
+    }
+  }
+  .arrival__km {
+    font-size: 1.15rem;
+    letter-spacing: 0.08em;
+    color: var(--color-mute);
+  }
+  .arrival__km span {
+    color: var(--color-orange);
+  }
+  .arrival__title {
+    position: relative;
+    z-index: 2;
+    margin-top: 0.75rem;
+    padding: 0 1.25rem;
+    font-size: clamp(3rem, 13vw, 6.5rem);
+    line-height: 0.88;
+  }
+  .arrival__team {
+    position: absolute;
+    bottom: -3%;
+    left: 50%;
+    width: min(96vw, 720px, calc(52svh * 1.116));
+    height: auto;
+    -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 94%);
+    mask-image: linear-gradient(to bottom, #000 62%, transparent 94%);
+    will-change: transform;
   }
 
   .hero__hint {
     position: absolute;
-    left: 1.25rem;
-    bottom: 1.4rem;
-    z-index: 2;
-    display: flex;
+    right: 1.25rem;
+    bottom: 1.6rem;
+    z-index: 3;
+    display: none;
     align-items: center;
-    gap: 0.7rem;
-    font-size: 0.8125rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
+    gap: 0.6rem;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: rgb(244 241 237 / 0.75);
+    color: rgb(244 241 237 / 0.7);
   }
-  @media (min-width: 48rem) {
-    .hero__hint {
-      left: 2.5rem;
-    }
-  }
-  .hero__hint-line {
-    width: 2.5rem;
+  .hero__hint span {
+    width: 2rem;
     height: 2px;
     background: var(--color-pink);
   }
-
-  .hero__arrival {
-    position: absolute;
-    inset: 0;
-    z-index: 3;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-end;
-    pointer-events: none;
-    background: linear-gradient(to bottom, rgb(11 11 13 / 0.94), rgb(11 11 13 / 0.94));
-    opacity: var(--arr, 0);
-  }
-  .hero__arrival-title {
-    position: absolute;
-    top: 6.5rem;
-    left: 0;
-    right: 0;
-    text-align: center;
-    padding: 0 1.25rem;
-  }
-  .hero__team {
-    width: min(92vw, 700px);
-    height: auto;
-    transform: translateY(calc((1 - var(--arr, 0)) * 18%));
-    -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 92%);
-    mask-image: linear-gradient(to bottom, #000 62%, transparent 92%);
-    margin-bottom: -4%;
+  @media (min-width: 64rem) {
+    .hero__hint {
+      display: flex;
+      right: 2.5rem;
+      bottom: 2.25rem;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .hero {
       height: 100svh;
     }
-    .hero__runner {
-      transform: translate(calc(50vw - 46svh * var(--ratio)), 22svh) scale(0.72);
-    }
-    .hero__hint,
-    .hero__arrival,
-    .hero__dot {
+    .pillars,
+    .arrival,
+    .hero__dot,
+    .hero__hint {
       display: none;
     }
-
   }
 </style>
 
@@ -366,110 +442,131 @@ const wa = whatsappUrl(site.whatsappMessages.general);
   const hero = document.querySelector<HTMLElement>('[data-hero]');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
-  if (hero && !reduce.matches) {
-    const bg = hero.querySelector<HTMLElement>('[data-bg]')!;
-    const runner = hero.querySelector<HTMLImageElement>('[data-runner]')!;
-    const copy = hero.querySelector<HTMLElement>('[data-copy]')!;
-    const hint = hero.querySelector<HTMLElement>('[data-hint]')!;
+  if (hero) {
+    const sticky = hero.firstElementChild as HTMLElement;
     const route = hero.querySelector<SVGPathElement>('[data-route]')!;
     const dot = hero.querySelector<HTMLElement>('[data-dot]')!;
-    const kms = [...hero.querySelectorAll<HTMLElement>('[data-km]')];
-    const sticky = hero.firstElementChild as HTMLElement;
+    const marks = [...hero.querySelectorAll<HTMLElement>('[data-mk]')];
+    const kmEl = hero.querySelector<HTMLElement>('[data-km]')!;
+    const timeEl = hero.querySelector<HTMLElement>('[data-time]')!;
+    const lines = [...hero.querySelectorAll<HTMLElement>('[data-line]')];
+    const foot = hero.querySelector<HTMLElement>('[data-foot]')!;
+    const start = hero.querySelector<HTMLElement>('[data-start]')!;
+    const pillars = [...hero.querySelectorAll<HTMLElement>('[data-pillar]')];
+    const arrival = hero.querySelector<HTMLElement>('[data-arrival]')!;
+    const team = arrival.querySelector<HTMLElement>('img')!;
+    const hint = hero.querySelector<HTMLElement>('[data-hint]');
 
     const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-    const smooth = (a: number, b: number, v: number) => {
+    const ramp = (a: number, b: number, v: number) => {
       const t = clamp((v - a) / (b - a));
       return t * t * (3 - 2 * t);
     };
-    const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
-    // Perspectiva: tamanho ∝ 1 / distância; a atleta parte ~11x mais longe do que chega.
-    const S0 = 0.14;
-    const D = 1 / S0;
-    const scaleAt = (t: number) => 1 / (D * (1 - t) + t);
-
-    let ticking = false;
     let vw = innerWidth;
     let vh = sticky.clientHeight;
-    let routeLen = route.getTotalLength();
-    // Comprimento do traço na tela (o SVG é esticado: medimos em pixels)
-    let routePx = 0;
-    const measureRoute = () => {
-      routePx = 0;
-      let prev: DOMPoint | null = null;
-      for (let i = 0; i <= 80; i++) {
-        const q = route.getPointAtLength((i / 80) * routeLen);
-        const pt = new DOMPoint((q.x / 100) * vw, (q.y / 100) * vh);
-        if (prev) routePx += Math.hypot(pt.x - prev.x, pt.y - prev.y);
+    let len = 0;
+    let px = 0;
+    // As 5 marcas de km ficam a 18%, 34%, 50%, 66% e 82% do percurso
+    const markAt = [0.18, 0.34, 0.5, 0.66, 0.82];
+
+    const toPx = (u: number) => {
+      const q = route.getPointAtLength(u * len);
+      return { x: (q.x / 100) * vw, y: (q.y / 100) * vh };
+    };
+    const measure = () => {
+      vw = innerWidth;
+      vh = sticky.clientHeight;
+      len = route.getTotalLength();
+      px = 0;
+      let prev = toPx(0);
+      for (let i = 1; i <= 120; i++) {
+        const pt = toPx(i / 120);
+        px += Math.hypot(pt.x - prev.x, pt.y - prev.y);
         prev = pt;
       }
-      route.style.strokeDasharray = `${routePx.toFixed(1)} ${routePx.toFixed(1)}`;
+      route.style.strokeDasharray = `${px.toFixed(1)} ${px.toFixed(1)}`;
+      marks.forEach((m, i) => {
+        const pt = toPx(markAt[i]);
+        m.style.left = `${pt.x.toFixed(1)}px`;
+        m.style.top = `${pt.y.toFixed(1)}px`;
+      });
     };
-    measureRoute();
 
-    const render = () => {
+    const render = (p: number) => {
+      // Percurso: desenha até 0,82 e termina saindo pela esquerda até o fim
+      const r = p < 0.82 ? p : 0.82 + 0.18 * ramp(0.82, 1, p);
+      route.style.strokeDashoffset = (px * (1 - r)).toFixed(1);
+      const head = toPx(Math.max(0.002, r));
+      dot.style.transform = `translate(${head.x.toFixed(1)}px, ${head.y.toFixed(1)}px)`;
+      dot.style.opacity = r > 0.004 && r < 0.99 ? '1' : '0';
+      marks.forEach((m, i) => m.classList.toggle('is-on', r >= markAt[i] - 0.004));
+      const mo = String(ramp(0.12, 0.2, p));
+      marks.forEach((m) => (m.style.opacity = mo));
+
+      // Contador: 5 km em 0,82 do percurso; pace 5'15"/km
+      const km = clamp(r / 0.82) * 5;
+      kmEl.textContent = km.toFixed(2).replace('.', ',');
+      const secs = Math.round(km * 315);
+      timeEl.textContent = `${String(Math.floor(secs / 60)).padStart(2, '0')}:${String(secs % 60).padStart(2, '0')}`;
+
+      // START sai: rodapé primeiro, depois as linhas do título em direções alternadas
+      const f = ramp(0.06, 0.2, p);
+      foot.style.opacity = String(1 - f);
+      foot.style.transform = `translateY(${(f * 40).toFixed(1)}px)`;
+      lines.forEach((l, i) => {
+        const t = ramp(0.16 + i * 0.03, 0.3 + i * 0.03, p);
+        const dir = Number(l.dataset.line);
+        l.style.transform = `translateX(${(dir * t * 110).toFixed(2)}%)`;
+        l.style.opacity = String(1 - t);
+      });
+      start.style.visibility = p > 0.42 ? 'hidden' : 'visible';
+      if (hint) hint.style.opacity = String(1 - ramp(0.01, 0.06, p));
+
+      // Pilares (checkpoints)
+      const windows = [
+        [0.3, 0.46],
+        [0.46, 0.62],
+        [0.62, 0.78],
+      ];
+      pillars.forEach((el, i) => {
+        const [a, b] = windows[i];
+        const inn = ramp(a, a + 0.05, p);
+        const out = ramp(b - 0.04, b, p);
+        el.style.opacity = String(inn * (1 - out));
+        el.style.transform = `translateY(calc(-50% + ${((1 - inn) * 40 - out * 40).toFixed(1)}px))`;
+      });
+
+      // ARRIVAL
+      const a = ramp(0.8, 0.93, p);
+      arrival.style.opacity = String(a);
+      team.style.transform = `translate(-50%, ${((1 - a) * 22).toFixed(1)}%)`;
+    };
+
+    let ticking = false;
+    const update = () => {
       ticking = false;
-      const rect = hero.getBoundingClientRect();
       const total = hero.offsetHeight - vh;
-      const p = clamp(-rect.top / total);
-      const desktop = vw >= 1024;
-
-      // Câmera avançando
-      bg.style.transform = `scale(${1 + 0.32 * smooth(0, 1, p)})`;
-      hero.style.setProperty('--dark', String(lerp(0.5, 0.08, smooth(0, 0.5, p))));
-
-      // Atleta: aproxima até ~0,86 do progresso
-      const t = clamp(p / 0.8);
-      const s = scaleAt(t) * (desktop ? 0.92 : 1);
-      const k = (scaleAt(t) - S0) / (1 - S0);
-      const h = runner.offsetHeight;
-      const w = runner.offsetWidth;
-      const xEnd = desktop ? 0.56 : 0.5;
-      const x = lerp(0.47, xEnd, k) * vw;
-      const yBottom = lerp(0.58, 1.06, k) * vh;
-      const bob = Math.sin(p * Math.PI * 28) * 0.012 * h * s;
-      runner.style.transform = `translate(${(x - w / 2).toFixed(1)}px, ${(yBottom - h + bob).toFixed(1)}px) scale(${s.toFixed(4)})`;
-      runner.style.opacity = String(1 - smooth(0.88, 0.97, p));
-
-      // Texto inicial sai cedo
-      const out = smooth(0.08, 0.26, p);
-      copy.style.opacity = String(1 - out);
-      copy.style.transform = `translateY(${(-out * 60).toFixed(1)}px)`;
-      copy.style.visibility = out >= 1 ? 'hidden' : 'visible';
-      hint.style.opacity = String(1 - smooth(0.02, 0.1, p));
-
-      // Linha de percurso + ponto
-      const r = smooth(0, 0.82, p);
-      route.style.strokeDashoffset = (routePx * (1 - r)).toFixed(1);
-      const pt = route.getPointAtLength(Math.max(0.001, r) * routeLen);
-      dot.style.transform = `translate(${((pt.x / 100) * vw).toFixed(1)}px, ${((pt.y / 100) * vh).toFixed(1)}px)`;
-      dot.style.opacity = String(r > 0.01 ? 1 - smooth(0.8, 0.9, p) : 0);
-
-      // Quilômetros
-      kms.forEach((el) => el.classList.toggle('is-on', p >= Number(el.dataset.km)));
-      hero.style.setProperty('--kmfill', String(smooth(0, 0.78, p)));
-
-      // Chegada: a equipe
-      hero.style.setProperty('--arr', String(smooth(0.86, 0.98, p)));
+      const p = total > 0 ? clamp(-hero.getBoundingClientRect().top / total) : 0;
+      render(p);
     };
-
     const onScroll = () => {
       if (!ticking) {
         ticking = true;
-        requestAnimationFrame(render);
+        requestAnimationFrame(update);
       }
     };
-    const onResize = () => {
-      vw = innerWidth;
-      vh = sticky.clientHeight;
-      routeLen = route.getTotalLength();
-      measureRoute();
-      onScroll();
-    };
-    addEventListener('scroll', onScroll, { passive: true });
-    addEventListener('resize', onResize);
-    if (runner.complete) render();
-    else runner.addEventListener('load', render, { once: true });
-    render();
+
+    measure();
+    if (reduce.matches) {
+      render(0);
+    } else {
+      addEventListener('scroll', onScroll, { passive: true });
+      update();
+    }
+    addEventListener('resize', () => {
+      measure();
+      reduce.matches ? render(0) : update();
+    });
   }
 </script>
