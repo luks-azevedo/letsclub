@@ -1,0 +1,391 @@
+---
+import { Image } from 'astro:assets';
+import { partners } from '../data/content';
+const total = String(partners.length).padStart(2, '0');
+---
+
+<section id="parceiros" class="partners" aria-labelledby="partners-title">
+  <div class="wrap pt-24 md:pt-32">
+    <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+      <div>
+        <p class="kicker" data-reveal>Let's Club Benefits</p>
+        <h2 id="partners-title" class="display h-lg mt-4 max-w-3xl" data-reveal style="--d:80ms">
+          Correr com a Let's <span class="text-pink">tem suas vantagens.</span>
+        </h2>
+        <p class="mt-5 text-lg text-bone/85" data-reveal style="--d:140ms">Parceiros que fazem parte da nossa jornada.</p>
+      </div>
+      <div class="flex items-center gap-4" data-reveal style="--d:180ms">
+        <p class="partners__count" aria-live="polite"><span data-count>01</span> / {total}</p>
+        <button type="button" class="arrow" data-prev aria-label="Parceiro anterior">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>
+        </button>
+        <button type="button" class="arrow" data-next aria-label="Próximo parceiro">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <ul class="track" data-track aria-label="Parceiros e cupons">
+    {
+      partners.map((p, i) => (
+        <li class="card" data-card>
+          <article class="card__in" aria-label={p.name}>
+            <div class="card__front">
+              <div class="card__logo">
+                <Image src={p.logo} alt={`Logo ${p.name}`} widths={[300]} sizes="300px" class="h-full w-full object-contain" />
+              </div>
+              <p class="card__n">{String(i + 1).padStart(2, '0')}</p>
+              <h3 class="card__name">{p.name}</h3>
+              <button type="button" class="card__toggle" data-open aria-expanded="false">
+                Ver benefício
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+              </button>
+            </div>
+            <div class="card__back" data-back hidden>
+              <p class="card__kick">{p.name}</p>
+              <ul class="card__benefit display">
+                {p.benefit.map((b) => (
+                  <li>{b}</li>
+                ))}
+              </ul>
+              <div class="ticket">
+                <span class="ticket__label">Use o cupom</span>
+                <code class="ticket__code">{p.coupon}</code>
+                <button type="button" class="ticket__copy" data-copy={p.coupon}>
+                  <span data-copy-label>Copiar</span>
+                </button>
+              </div>
+              {p.url && (
+                <a href={p.url} target="_blank" rel="noopener noreferrer" class="card__visit">
+                  Visitar parceiro
+                </a>
+              )}
+              <button type="button" class="card__back-btn" data-close>
+                Voltar
+              </button>
+            </div>
+          </article>
+        </li>
+      ))
+    }
+  </ul>
+  <p class="wrap pb-24 text-sm text-mute md:pb-32">
+    Logos provisórias (recortadas dos posts). Benefícios conforme divulgado no Instagram da Let's Club.
+  </p>
+  <p class="sr-only" aria-live="polite" data-copy-status></p>
+</section>
+
+<style>
+  .partners {
+    background:
+      radial-gradient(70% 60% at 100% 0%, rgb(234 39 193 / 0.14), transparent 60%),
+      radial-gradient(60% 50% at 0% 100%, rgb(252 101 46 / 0.1), transparent 60%),
+      var(--color-night-2);
+    border-top: 1px solid var(--color-line);
+  }
+  .partners__count {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 800;
+    font-size: 1.25rem;
+    letter-spacing: 0.06em;
+    font-variant-numeric: tabular-nums;
+  }
+  .arrow {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 999px;
+    border: 1.5px solid rgb(244 241 237 / 0.3);
+    transition:
+      border-color 0.2s,
+      background-color 0.2s;
+  }
+  .arrow:hover {
+    border-color: var(--color-pink);
+    background: rgb(234 39 193 / 0.12);
+  }
+  .arrow:disabled {
+    opacity: 0.35;
+  }
+
+  .track {
+    display: flex;
+    gap: 1rem;
+    margin-top: 2.5rem;
+    padding: 0.5rem max(1.25rem, calc((100vw - 1280px) / 2 + 2.5rem)) 1.5rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: max(1.25rem, calc((100vw - 1280px) / 2 + 2.5rem));
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    cursor: grab;
+  }
+  @media (min-width: 48rem) {
+    .track {
+      padding-inline: max(2.5rem, calc((100vw - 1280px) / 2 + 2.5rem));
+      scroll-padding-inline: max(2.5rem, calc((100vw - 1280px) / 2 + 2.5rem));
+    }
+  }
+  .track::-webkit-scrollbar {
+    display: none;
+  }
+  .track:global(.is-drag) {
+    cursor: grabbing;
+    scroll-snap-type: none;
+  }
+  .card {
+    flex: none;
+    width: min(78vw, 290px);
+    scroll-snap-align: start;
+  }
+  .card__in {
+    position: relative;
+    height: 23rem;
+    border-radius: 20px;
+    border: 1px solid var(--color-line);
+    background: var(--color-night);
+    overflow: hidden;
+    transition: border-color 0.25s;
+  }
+  .card__in:hover,
+  .card__in:focus-within {
+    border-color: rgb(234 39 193 / 0.6);
+  }
+  .card__front,
+  .card__back {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 1.4rem;
+  }
+  .card__logo {
+    height: 9.5rem;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #111;
+  }
+  .card__n {
+    margin-top: 1.1rem;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 800;
+    color: var(--color-orange);
+  }
+  .card__name {
+    margin-top: 0.2rem;
+    font-weight: 800;
+    font-size: 1.05rem;
+    line-height: 1.3;
+  }
+  .card__toggle {
+    margin-top: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    align-self: flex-start;
+    min-height: 2.75rem;
+    padding: 0 1.1rem;
+    border-radius: 999px;
+    background: var(--color-pink);
+    color: var(--color-night);
+    font-weight: 800;
+    font-size: 0.9rem;
+  }
+  .card__back {
+    background:
+      radial-gradient(90% 70% at 100% 0%, rgb(234 39 193 / 0.28), transparent 70%),
+      var(--color-night);
+    animation: card-in 0.35s var(--ease-run);
+  }
+  @keyframes card-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+  .card__kick {
+    font-size: 0.8125rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-mute);
+  }
+  .card__benefit {
+    margin-top: 0.75rem;
+    display: grid;
+    gap: 0.15rem;
+    font-size: 1.85rem;
+    color: var(--color-pink);
+  }
+  .card__benefit li:not(:first-child) {
+    font-size: 1.25rem;
+    color: var(--color-bone);
+  }
+  .ticket {
+    margin-top: auto;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 0.2rem 0.75rem;
+    padding: 0.9rem 1rem;
+    border-radius: 12px;
+    background: var(--color-bone);
+    color: var(--color-night);
+    border-left: 4px dashed var(--color-orange);
+  }
+  .ticket__label {
+    grid-column: 1;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #55555c;
+  }
+  .ticket__code {
+    grid-column: 1;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 800;
+    font-size: 1.55rem;
+    letter-spacing: 0.03em;
+  }
+  .ticket__copy {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    border-radius: 999px;
+    background: var(--color-night);
+    color: var(--color-bone);
+    font-weight: 800;
+    font-size: 0.85rem;
+  }
+  .ticket__copy:global(.is-done) {
+    background: var(--color-orange);
+    color: var(--color-night);
+  }
+  .card__visit {
+    margin-top: 0.75rem;
+    font-weight: 800;
+    color: var(--color-pink);
+  }
+  .card__back-btn {
+    margin-top: 0.75rem;
+    align-self: flex-start;
+    min-height: 2.5rem;
+    font-weight: 700;
+    font-size: 0.875rem;
+    color: rgb(244 241 237 / 0.75);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+</style>
+
+<script>
+  const track = document.querySelector<HTMLElement>('[data-track]');
+  const status = document.querySelector<HTMLElement>('[data-copy-status]');
+  if (track) {
+    const cards = [...track.querySelectorAll<HTMLElement>('[data-card]')];
+    const count = document.querySelector<HTMLElement>('[data-count]');
+    const prev = document.querySelector<HTMLButtonElement>('[data-prev]');
+    const next = document.querySelector<HTMLButtonElement>('[data-next]');
+
+    // Abrir / fechar o benefício de cada card
+    cards.forEach((card) => {
+      const open = card.querySelector<HTMLButtonElement>('[data-open]')!;
+      const back = card.querySelector<HTMLElement>('[data-back]')!;
+      const close = card.querySelector<HTMLButtonElement>('[data-close]')!;
+      const front = open.parentElement!;
+      open.addEventListener('click', () => {
+        back.hidden = false;
+        front.setAttribute('inert', '');
+        open.setAttribute('aria-expanded', 'true');
+        back.querySelector<HTMLElement>('[data-copy]')?.focus();
+      });
+      close.addEventListener('click', () => {
+        back.hidden = true;
+        front.removeAttribute('inert');
+        open.setAttribute('aria-expanded', 'false');
+        open.focus();
+      });
+    });
+
+    // Copiar cupom
+    track.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const code = btn.dataset.copy || '';
+        let ok = false;
+        try {
+          await navigator.clipboard.writeText(code);
+          ok = true;
+        } catch {
+          const ta = document.createElement('textarea');
+          ta.value = code;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.append(ta);
+          ta.select();
+          ok = document.execCommand('copy');
+          ta.remove();
+        }
+        const label = btn.querySelector<HTMLElement>('[data-copy-label]')!;
+        label.textContent = ok ? 'Copiado!' : 'Copie: ' + code;
+        btn.classList.toggle('is-done', ok);
+        if (status) status.textContent = ok ? `Cupom ${code} copiado` : `Não foi possível copiar. Cupom: ${code}`;
+        setTimeout(() => {
+          label.textContent = 'Copiar';
+          btn.classList.remove('is-done');
+        }, 2200);
+      });
+    });
+
+    // Contador e setas
+    const step = () => cards[0].offsetWidth + 16;
+    const update = () => {
+      const i = Math.min(cards.length - 1, Math.round(track.scrollLeft / step()));
+      if (count) count.textContent = String(i + 1).padStart(2, '0');
+      if (prev) prev.disabled = track.scrollLeft <= 2;
+      if (next) next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
+    };
+    track.addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
+    prev?.addEventListener('click', () => track.scrollBy({ left: -step(), behavior: 'smooth' }));
+    next?.addEventListener('click', () => track.scrollBy({ left: step(), behavior: 'smooth' }));
+    update();
+
+    // Arrastar com o mouse (desktop)
+    let down = false;
+    let startX = 0;
+    let startLeft = 0;
+    let moved = false;
+    track.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || (e.target as Element).closest('button, a')) return;
+      down = true;
+      moved = false;
+      startX = e.clientX;
+      startLeft = track.scrollLeft;
+      track.classList.add('is-drag');
+      track.setPointerCapture(e.pointerId);
+    });
+    track.addEventListener('pointermove', (e) => {
+      if (!down) return;
+      const dx = e.clientX - startX;
+      if (Math.abs(dx) > 3) moved = true;
+      track.scrollLeft = startLeft - dx;
+    });
+    const end = () => {
+      if (!down) return;
+      down = false;
+      track.classList.remove('is-drag');
+      if (moved) {
+        const i = Math.round(track.scrollLeft / step());
+        track.scrollTo({ left: i * step(), behavior: 'smooth' });
+      }
+    };
+    track.addEventListener('pointerup', end);
+    track.addEventListener('pointercancel', end);
+  }
+</script>

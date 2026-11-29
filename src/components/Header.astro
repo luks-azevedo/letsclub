@@ -1,0 +1,186 @@
+---
+import { nav } from '../data/content';
+import { site } from '../config/site';
+import { whatsappUrl } from '../lib/whatsapp';
+const wa = whatsappUrl(site.whatsappMessages.contact);
+---
+
+<header class="site-header" data-header>
+  <div class="wrap flex h-16 items-center justify-between gap-6 md:h-20">
+    <a href="#inicio" class="flex shrink-0 items-center gap-2.5" aria-label="Let's Club — início">
+      <img src="/images/logo-icon-h80.webp" alt="" width="80" height="80" class="h-9 w-auto md:h-10" />
+      <img src="/images/logo-word-h80.webp" alt="" width="98" height="80" class="h-9 w-auto md:h-10" />
+    </a>
+
+    <nav aria-label="Seções" class="hidden lg:block">
+      <ul class="flex items-center gap-7">
+        {
+          nav.map((item) => (
+            <li>
+              <a href={item.href} class="nav-link">
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <a href={wa} target="_blank" rel="noopener noreferrer" class="btn btn-pink hidden min-h-11! px-5! text-base! sm:inline-flex">
+        Comece a correr
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+      </a>
+      <button type="button" class="menu-btn lg:hidden" aria-expanded="false" aria-controls="menu" data-menu-btn>
+        <span class="sr-only">Abrir menu</span>
+        <span class="menu-btn__bars" aria-hidden="true"><i></i><i></i></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Menu mobile -->
+  <div id="menu" class="menu" hidden data-menu>
+    <nav aria-label="Seções" class="wrap">
+      <ul>
+        {
+          nav.map((item, i) => (
+            <li>
+              <a href={item.href} class="menu-link" data-menu-link>
+                <span class="menu-link__n">{String(i + 1).padStart(2, '0')}</span>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <a href={wa} target="_blank" rel="noopener noreferrer" class="btn btn-pink mt-8 w-full">
+        Comece a correr
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+      </a>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    transition:
+      background-color 0.3s,
+      backdrop-filter 0.3s,
+      border-color 0.3s;
+    border-bottom: 1px solid transparent;
+  }
+  .site-header:global(.is-solid),
+  .site-header:global(.is-open) {
+    background: rgb(11 11 13 / 0.82);
+    backdrop-filter: blur(14px);
+    border-color: rgb(244 241 237 / 0.08);
+  }
+  .nav-link {
+    position: relative;
+    padding: 0.4rem 0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: rgb(244 241 237 / 0.82);
+    transition: color 0.2s;
+  }
+  .nav-link:hover {
+    color: var(--color-bone);
+  }
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--color-pink);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s var(--ease-run);
+  }
+  .nav-link:hover::after {
+    transform: scaleX(1);
+  }
+
+  .menu-btn {
+    display: grid;
+    place-items: center;
+    width: 2.9rem;
+    height: 2.9rem;
+    border-radius: 999px;
+    border: 1.5px solid rgb(244 241 237 / 0.3);
+  }
+  @media (min-width: 64rem) {
+    .menu-btn,
+    .menu {
+      display: none;
+    }
+  }
+  .menu-btn__bars {
+    display: grid;
+    gap: 6px;
+  }
+  .menu-btn__bars i {
+    display: block;
+    width: 20px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--color-bone);
+    transition: transform 0.3s var(--ease-run);
+  }
+  .menu-btn[aria-expanded='true'] .menu-btn__bars i:first-child {
+    transform: translateY(4px) rotate(45deg);
+  }
+  .menu-btn[aria-expanded='true'] .menu-btn__bars i:last-child {
+    transform: translateY(-4px) rotate(-45deg);
+  }
+
+  .menu {
+    padding: 1rem 0 1.75rem;
+    border-top: 1px solid rgb(244 241 237 / 0.08);
+    max-height: calc(100svh - 4rem);
+    overflow-y: auto;
+  }
+  .menu-link {
+    display: flex;
+    align-items: baseline;
+    gap: 0.9rem;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid rgb(244 241 237 / 0.08);
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 800;
+    font-size: 2rem;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+  .menu-link__n {
+    font-size: 0.95rem;
+    color: var(--color-orange);
+  }
+</style>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  const btn = document.querySelector<HTMLButtonElement>('[data-menu-btn]');
+  const menu = document.querySelector<HTMLElement>('[data-menu]');
+  if (header) {
+    const update = () => header.classList.toggle('is-solid', window.scrollY > 40);
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+  }
+  const setOpen = (open: boolean) => {
+    if (!btn || !menu || !header) return;
+    btn.setAttribute('aria-expanded', String(open));
+    btn.querySelector('.sr-only')!.textContent = open ? 'Fechar menu' : 'Abrir menu';
+    menu.hidden = !open;
+    header.classList.toggle('is-open', open);
+  };
+  btn?.addEventListener('click', () => setOpen(btn.getAttribute('aria-expanded') !== 'true'));
+  document.querySelectorAll('[data-menu-link]').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') setOpen(false);
+  });
+</script>

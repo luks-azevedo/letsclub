@@ -1,0 +1,475 @@
+---
+/**
+ * Hero "THE RUN" — controlada pelo scroll (sem prender a rolagem: seção alta + sticky).
+ *
+ * Versão 2.5D com foto real: fundo (sem a atleta) + atleta recortada que se aproxima em perspectiva,
+ * linha de percurso SVG, marcadores de km e, na chegada, a equipe.
+ * Quando houver o vídeo do corredor, troque o <img data-runner> por um <canvas> com a sequência de
+ * frames — o restante (progresso, linha, marcadores, chegada) continua igual.
+ *
+ * PROVISÓRIO: imagens de origem com ~500 px (prints do Instagram).
+ */
+import { getImage } from 'astro:assets';
+import { site } from '../config/site';
+import { whatsappUrl } from '../lib/whatsapp';
+import bgSrc from '../assets/img/hero-bg.jpg';
+import runnerSrc from '../assets/img/hero-runner.png';
+import teamSrc from '../assets/img/team-cut.png';
+
+const bg = await getImage({ src: bgSrc, format: 'webp', quality: 72 });
+const runner = await getImage({ src: runnerSrc, format: 'webp', quality: 82 });
+const team = await getImage({ src: teamSrc, format: 'webp', quality: 82 });
+const runnerRatio = (runnerSrc.width / runnerSrc.height).toFixed(4);
+const wa = whatsappUrl(site.whatsappMessages.general);
+---
+
+<section id="inicio" class="hero" data-hero aria-label="Início">
+  <div class="hero__sticky">
+    <!-- Fundo: estrada (a atleta foi removida da foto) -->
+    <img
+      src={bg.src}
+      width={bgSrc.width}
+      height={bgSrc.height}
+      alt=""
+      class="hero__bg"
+      data-bg
+      fetchpriority="high"
+      decoding="async"
+    />
+    <div class="hero__shade" data-shade></div>
+
+    <!-- Linha de percurso -->
+    <svg class="hero__route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="route-grad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#EA27C1"></stop>
+          <stop offset="1" stop-color="#FC652E"></stop>
+        </linearGradient>
+      </defs>
+      <path
+        class="hero__route-ghost"
+        d="M47 58 C 47.6 66, 44 74, 33 84 S 12 98, 4 106"
+        vector-effect="non-scaling-stroke"
+      ></path>
+      <path
+        class="hero__route-line"
+        data-route
+        d="M47 58 C 47.6 66, 44 74, 33 84 S 12 98, 4 106"
+        vector-effect="non-scaling-stroke"
+      ></path>
+    </svg>
+    <span class="hero__dot" data-dot aria-hidden="true"></span>
+
+    <!-- Atleta -->
+    <img
+      src={runner.src}
+      width={runnerSrc.width}
+      height={runnerSrc.height}
+      alt="Atleta da Let's Club correndo em direção à câmera de braços abertos"
+      class="hero__runner"
+      data-runner
+      style={`--ratio:${runnerRatio}`}
+      decoding="async"
+    />
+
+    <!-- Fase 1: START -->
+    <div class="hero__copy wrap" data-copy>
+      <p class="kicker">Corrida · Fortalecimento · Nutrição</p>
+      <h1 class="display h-xl mt-4">
+        Todo começo<br />é um <span class="text-pink">movimento.</span>
+      </h1>
+      <p class="hero__lead">Treino, acompanhamento e uma equipe que corre com você em cada etapa.</p>
+      <div class="mt-7 flex flex-col gap-3 sm:flex-row">
+        <a href={wa} target="_blank" rel="noopener noreferrer" class="btn btn-pink">
+          Quero fazer parte
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+        </a>
+        <a href="#a-lets" class="btn btn-ghost">
+          Conheça a Let's
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"></path></svg>
+        </a>
+      </div>
+    </div>
+
+    <!-- Marcadores de quilometragem -->
+    <ol class="hero__km" aria-hidden="true">
+      <li data-km="0.18">01 km</li>
+      <li data-km="0.42">02 km</li>
+      <li data-km="0.66">03 km</li>
+      <span class="hero__km-bar"><i data-km-fill></i></span>
+    </ol>
+
+    <p class="hero__hint" data-hint aria-hidden="true">
+      <span class="hero__hint-line"></span>Role para correr
+    </p>
+
+    <!-- Fase 3: ARRIVAL -->
+    <div class="hero__arrival" data-arrival>
+      <h2 class="display h-lg hero__arrival-title">
+        O seu ritmo.<br /><span class="text-pink">A nossa equipe.</span>
+      </h2>
+      <img
+        src={team.src}
+        width={teamSrc.width}
+        height={teamSrc.height}
+        alt="Maria, Cássia e Pedro, da equipe Let's Club, correndo lado a lado"
+        class="hero__team"
+        data-team
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    height: 250svh;
+    background: var(--color-night);
+  }
+  @media (min-width: 64rem) {
+    .hero {
+      height: 280vh;
+    }
+  }
+  .hero__sticky {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+    isolation: isolate;
+    --vp-x: 47%;
+    --vp-y: 58%;
+  }
+
+  .hero__bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 47% 58%;
+    transform-origin: 47% 58%;
+    will-change: transform;
+    z-index: -3;
+  }
+  .hero__shade {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background:
+      radial-gradient(60% 45% at 47% 58%, rgb(11 11 13 / 0) 0%, rgb(11 11 13 / 0.6) 100%),
+      linear-gradient(to bottom, rgb(11 11 13 / 0.85) 0%, rgb(11 11 13 / 0.2) 35%, rgb(11 11 13 / 0.25) 60%, rgb(11 11 13 / 0.95) 100%);
+    opacity: var(--shade, 1);
+  }
+  .hero__shade::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--color-night);
+    opacity: var(--dark, 0.55);
+  }
+
+  .hero__route {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    overflow: visible;
+  }
+  .hero__route-ghost {
+    fill: none;
+    stroke: rgb(244 241 237 / 0.12);
+    stroke-width: 2;
+    stroke-dasharray: 4 8;
+  }
+  .hero__route-line {
+    fill: none;
+    stroke: url(#route-grad);
+    stroke-width: 5;
+    stroke-linecap: round;
+  }
+  .hero__dot {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 14px;
+    height: 14px;
+    margin: -7px 0 0 -7px;
+    border-radius: 999px;
+    background: var(--color-orange);
+    box-shadow: 0 0 0 5px rgb(252 101 46 / 0.25);
+    z-index: 1;
+    will-change: transform;
+  }
+
+  .hero__runner {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 92svh;
+    width: auto;
+    aspect-ratio: var(--ratio);
+    transform-origin: 50% 100%;
+    will-change: transform, opacity;
+    z-index: 0;
+    filter: drop-shadow(0 30px 40px rgb(0 0 0 / 0.5));
+  }
+
+  .hero__copy {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    padding-top: 6.25rem;
+    z-index: 2;
+    will-change: transform, opacity;
+  }
+  @media (min-width: 64rem) {
+    .hero__copy {
+      justify-content: center;
+      padding-top: 4rem;
+    }
+    .hero__copy > * {
+      max-width: 36rem;
+    }
+  }
+  .hero__lead {
+    margin-top: 1.25rem;
+    max-width: 26rem;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    color: rgb(244 241 237 / 0.88);
+  }
+
+  .hero__km {
+    position: absolute;
+    right: 1.25rem;
+    bottom: 5.5rem;
+    z-index: 2;
+    display: grid;
+    gap: 0.9rem;
+    padding-right: 1.1rem;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgb(244 241 237 / 0.35);
+  }
+  @media (min-width: 64rem) {
+    .hero__km {
+      right: 2.5rem;
+      top: 50%;
+      bottom: auto;
+      transform: translateY(-50%);
+      font-size: 1.25rem;
+    }
+  }
+  .hero__km li {
+    transition: color 0.3s;
+  }
+  .hero__km li:global(.is-on) {
+    color: var(--color-bone);
+  }
+  .hero__km-bar {
+    position: absolute;
+    top: 0.25rem;
+    bottom: 0.25rem;
+    right: 0;
+    width: 2px;
+    background: rgb(244 241 237 / 0.15);
+  }
+  .hero__km-bar i {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(var(--color-pink), var(--color-orange));
+    transform-origin: top;
+    transform: scaleY(var(--kmfill, 0));
+  }
+
+  .hero__hint {
+    position: absolute;
+    left: 1.25rem;
+    bottom: 1.4rem;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgb(244 241 237 / 0.75);
+  }
+  @media (min-width: 48rem) {
+    .hero__hint {
+      left: 2.5rem;
+    }
+  }
+  .hero__hint-line {
+    width: 2.5rem;
+    height: 2px;
+    background: var(--color-pink);
+  }
+
+  .hero__arrival {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    pointer-events: none;
+    background: linear-gradient(to bottom, rgb(11 11 13 / 0.94), rgb(11 11 13 / 0.94));
+    opacity: var(--arr, 0);
+  }
+  .hero__arrival-title {
+    position: absolute;
+    top: 6.5rem;
+    left: 0;
+    right: 0;
+    text-align: center;
+    padding: 0 1.25rem;
+  }
+  .hero__team {
+    width: min(92vw, 700px);
+    height: auto;
+    transform: translateY(calc((1 - var(--arr, 0)) * 18%));
+    -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 92%);
+    mask-image: linear-gradient(to bottom, #000 62%, transparent 92%);
+    margin-bottom: -4%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero {
+      height: 100svh;
+    }
+    .hero__runner {
+      transform: translate(calc(50vw - 46svh * var(--ratio)), 22svh) scale(0.72);
+    }
+    .hero__hint,
+    .hero__arrival,
+    .hero__dot {
+      display: none;
+    }
+
+  }
+</style>
+
+<script>
+  const hero = document.querySelector<HTMLElement>('[data-hero]');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+  if (hero && !reduce.matches) {
+    const bg = hero.querySelector<HTMLElement>('[data-bg]')!;
+    const runner = hero.querySelector<HTMLImageElement>('[data-runner]')!;
+    const copy = hero.querySelector<HTMLElement>('[data-copy]')!;
+    const hint = hero.querySelector<HTMLElement>('[data-hint]')!;
+    const route = hero.querySelector<SVGPathElement>('[data-route]')!;
+    const dot = hero.querySelector<HTMLElement>('[data-dot]')!;
+    const kms = [...hero.querySelectorAll<HTMLElement>('[data-km]')];
+    const sticky = hero.firstElementChild as HTMLElement;
+
+    const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+    const smooth = (a: number, b: number, v: number) => {
+      const t = clamp((v - a) / (b - a));
+      return t * t * (3 - 2 * t);
+    };
+    const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+
+    // Perspectiva: tamanho ∝ 1 / distância; a atleta parte ~11x mais longe do que chega.
+    const S0 = 0.14;
+    const D = 1 / S0;
+    const scaleAt = (t: number) => 1 / (D * (1 - t) + t);
+
+    let ticking = false;
+    let vw = innerWidth;
+    let vh = sticky.clientHeight;
+    let routeLen = route.getTotalLength();
+    // Comprimento do traço na tela (o SVG é esticado: medimos em pixels)
+    let routePx = 0;
+    const measureRoute = () => {
+      routePx = 0;
+      let prev: DOMPoint | null = null;
+      for (let i = 0; i <= 80; i++) {
+        const q = route.getPointAtLength((i / 80) * routeLen);
+        const pt = new DOMPoint((q.x / 100) * vw, (q.y / 100) * vh);
+        if (prev) routePx += Math.hypot(pt.x - prev.x, pt.y - prev.y);
+        prev = pt;
+      }
+      route.style.strokeDasharray = `${routePx.toFixed(1)} ${routePx.toFixed(1)}`;
+    };
+    measureRoute();
+
+    const render = () => {
+      ticking = false;
+      const rect = hero.getBoundingClientRect();
+      const total = hero.offsetHeight - vh;
+      const p = clamp(-rect.top / total);
+      const desktop = vw >= 1024;
+
+      // Câmera avançando
+      bg.style.transform = `scale(${1 + 0.32 * smooth(0, 1, p)})`;
+      hero.style.setProperty('--dark', String(lerp(0.5, 0.08, smooth(0, 0.5, p))));
+
+      // Atleta: aproxima até ~0,86 do progresso
+      const t = clamp(p / 0.8);
+      const s = scaleAt(t) * (desktop ? 0.92 : 1);
+      const k = (scaleAt(t) - S0) / (1 - S0);
+      const h = runner.offsetHeight;
+      const w = runner.offsetWidth;
+      const xEnd = desktop ? 0.56 : 0.5;
+      const x = lerp(0.47, xEnd, k) * vw;
+      const yBottom = lerp(0.58, 1.06, k) * vh;
+      const bob = Math.sin(p * Math.PI * 28) * 0.012 * h * s;
+      runner.style.transform = `translate(${(x - w / 2).toFixed(1)}px, ${(yBottom - h + bob).toFixed(1)}px) scale(${s.toFixed(4)})`;
+      runner.style.opacity = String(1 - smooth(0.88, 0.97, p));
+
+      // Texto inicial sai cedo
+      const out = smooth(0.08, 0.26, p);
+      copy.style.opacity = String(1 - out);
+      copy.style.transform = `translateY(${(-out * 60).toFixed(1)}px)`;
+      copy.style.visibility = out >= 1 ? 'hidden' : 'visible';
+      hint.style.opacity = String(1 - smooth(0.02, 0.1, p));
+
+      // Linha de percurso + ponto
+      const r = smooth(0, 0.82, p);
+      route.style.strokeDashoffset = (routePx * (1 - r)).toFixed(1);
+      const pt = route.getPointAtLength(Math.max(0.001, r) * routeLen);
+      dot.style.transform = `translate(${((pt.x / 100) * vw).toFixed(1)}px, ${((pt.y / 100) * vh).toFixed(1)}px)`;
+      dot.style.opacity = String(r > 0.01 ? 1 - smooth(0.8, 0.9, p) : 0);
+
+      // Quilômetros
+      kms.forEach((el) => el.classList.toggle('is-on', p >= Number(el.dataset.km)));
+      hero.style.setProperty('--kmfill', String(smooth(0, 0.78, p)));
+
+      // Chegada: a equipe
+      hero.style.setProperty('--arr', String(smooth(0.86, 0.98, p)));
+    };
+
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(render);
+      }
+    };
+    const onResize = () => {
+      vw = innerWidth;
+      vh = sticky.clientHeight;
+      routeLen = route.getTotalLength();
+      measureRoute();
+      onScroll();
+    };
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', onResize);
+    if (runner.complete) render();
+    else runner.addEventListener('load', render, { once: true });
+    render();
+  }
+</script>

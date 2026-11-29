@@ -1,0 +1,125 @@
+---
+import { Image } from 'astro:assets';
+import { modalities } from '../data/content';
+import rio from '../assets/img/evento-rio.jpg';
+---
+
+<section id="a-lets" class="about" aria-labelledby="about-title">
+  <!-- A linha de percurso que vem da hero desce até aqui -->
+  <span class="about__route" aria-hidden="true"><i></i></span>
+
+  <div class="wrap grid gap-12 pt-24 pb-24 md:pt-32 md:pb-32 lg:grid-cols-12 lg:gap-16">
+    <div class="lg:col-span-7">
+      <p class="kicker" data-reveal>A Let's</p>
+      <h2 id="about-title" class="display h-lg mt-4" data-reveal style="--d:80ms">
+        Não é sobre onde você começa.<br />
+        <span class="text-pink">É sobre até onde pode chegar.</span>
+      </h2>
+      <p class="mt-8 max-w-xl text-lg leading-relaxed text-bone/85" data-reveal style="--d:140ms">
+        Cada atleta tem um objetivo. Cada pessoa tem seu ritmo. A Let's Club é uma assessoria esportiva com tudo o que
+        você precisa para evoluir na corrida: <strong class="text-bone">treino, fortalecimento e nutrição</strong>, com
+        uma equipe que acompanha cada etapa.
+      </p>
+
+      <ul class="mods mt-10" data-reveal style="--d:200ms">
+        {modalities.map((m) => <li>{m}</li>)}
+      </ul>
+    </div>
+
+    <figure class="about__photo lg:col-span-5" data-reveal style="--d:120ms">
+      <div class="about__frame grain">
+        <Image
+          src={rio}
+          alt="Atletas da Let's Club correndo juntos no Rio de Janeiro, com o Cristo Redentor e o Pão de Açúcar ao fundo"
+          widths={[400, 542]}
+          sizes="(min-width: 1024px) 40vw, 92vw"
+          class="h-full w-full object-cover"
+        />
+      </div>
+      <figcaption class="about__cap">
+        <span class="text-orange">Comunidade</span> · Maratona do Rio 2026
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .about {
+    position: relative;
+    background: var(--color-night);
+  }
+  .about__route {
+    position: absolute;
+    left: 1.25rem;
+    top: 0;
+    height: 7rem;
+    width: 3px;
+    overflow: hidden;
+  }
+  @media (min-width: 48rem) {
+    .about__route {
+      left: 2.5rem;
+      height: 9rem;
+    }
+  }
+  .about__route i {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(var(--color-pink), var(--color-orange));
+  }
+  .about__route::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: -4px;
+    width: 11px;
+    height: 11px;
+    border-radius: 999px;
+    background: var(--color-orange);
+  }
+
+  .mods {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1.4rem;
+    max-width: 38rem;
+  }
+  .mods li {
+    position: relative;
+    padding-left: 1rem;
+    font-weight: 700;
+    font-size: 0.9375rem;
+    color: rgb(244 241 237 / 0.85);
+  }
+  .mods li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.5em;
+    width: 6px;
+    height: 6px;
+    border-radius: 2px;
+    background: var(--color-orange);
+    transform: rotate(45deg);
+  }
+
+  .about__photo {
+    align-self: end;
+  }
+  .about__frame {
+    aspect-ratio: 4 / 3.3;
+    overflow: hidden;
+    border-radius: 28px 28px 28px 4px;
+    clip-path: polygon(0 0, 100% 0, 100% 86%, 88% 100%, 0 100%);
+  }
+  .about__cap {
+    margin-top: 0.9rem;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 700;
+    font-size: 1.05rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgb(244 241 237 / 0.75);
+  }
+</style>

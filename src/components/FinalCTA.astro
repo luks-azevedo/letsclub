@@ -1,0 +1,90 @@
+---
+import { site } from '../config/site';
+import { whatsappUrl, formatPhone } from '../lib/whatsapp';
+const wa = whatsappUrl(site.whatsappMessages.contact);
+const year = new Date().getFullYear();
+---
+
+<section id="contato" class="final" aria-labelledby="final-title">
+  <!-- A linha de percurso volta e fecha a narrativa -->
+  <svg class="final__route" viewBox="0 0 1200 600" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="final-grad" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#EA27C1"></stop>
+        <stop offset="1" stop-color="#FC652E"></stop>
+      </linearGradient>
+    </defs>
+    <path d="M-20 520 C 260 520, 360 160, 640 170 S 1040 420, 1240 90" fill="none" stroke="url(#final-grad)" stroke-width="3" vector-effect="non-scaling-stroke"></path>
+  </svg>
+
+  <div class="wrap relative py-28 md:py-40">
+    <h2 id="final-title" class="display h-xl max-w-5xl" data-reveal>
+      Você não precisa saber até onde vai.<br />
+      <span class="text-pink">Só precisa começar.</span>
+    </h2>
+    <p class="mt-8 max-w-lg text-lg text-bone/85" data-reveal style="--d:100ms">
+      Converse com a equipe e descubra como fazer parte da Let's Club.
+    </p>
+    <a href={wa} target="_blank" rel="noopener noreferrer" class="btn btn-pink mt-10 min-h-15! px-8! text-xl!" data-reveal style="--d:160ms">
+      Quero começar
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+    </a>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="wrap grid gap-10 py-14 md:grid-cols-12 md:items-end">
+    <div class="md:col-span-5">
+      <img src="/images/logo-full-h224.webp" alt="Let's Club" width="155" height="224" class="h-28 w-auto" loading="lazy" />
+      <p class="mt-5 text-sm text-bone/75">{site.tagline}</p>
+    </div>
+    <ul class="grid gap-3 text-[0.975rem] md:col-span-4">
+      <li>
+        <a href={whatsappUrl(site.whatsappMessages.general)} target="_blank" rel="noopener noreferrer" class="footer__link">
+          WhatsApp {formatPhone(site.contact.whatsapp)}
+        </a>
+      </li>
+      <li>
+        <a href={site.contact.instagram} target="_blank" rel="noopener noreferrer" class="footer__link">
+          Instagram {site.contact.instagramHandle}
+        </a>
+      </li>
+      {site.location.city && <li class="text-bone/75">{site.location.city}</li>}
+    </ul>
+    <p class="text-sm text-bone/60 md:col-span-3 md:text-right">© {year} {site.name}</p>
+  </div>
+</footer>
+
+<style>
+  .final {
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(60% 70% at 85% 30%, rgb(234 39 193 / 0.16), transparent 65%),
+      var(--color-night);
+    border-top: 1px solid var(--color-line);
+  }
+  .final__route {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.45;
+  }
+  @media (min-width: 64rem) {
+    .final__route {
+      opacity: 0.85;
+    }
+  }
+  .footer {
+    background: var(--color-night);
+    border-top: 1px solid var(--color-line);
+  }
+  .footer__link {
+    font-weight: 700;
+    transition: color 0.2s;
+  }
+  .footer__link:hover {
+    color: var(--color-pink);
+  }
+</style>

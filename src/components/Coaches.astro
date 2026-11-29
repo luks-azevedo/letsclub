@@ -1,0 +1,179 @@
+---
+import { Image } from 'astro:assets';
+import { coaches } from '../data/content';
+
+/** Registro exigido por conselho (CREF para Educação Física, CRN para Nutrição) — mostrado como pendência. */
+const registryLabel: Record<string, string> = { pedro: 'CREF', maria: 'CRN' };
+---
+
+<section id="time" class="coaches" aria-labelledby="coaches-title">
+  <div class="wrap py-24 md:py-32">
+    <div class="max-w-3xl">
+      <p class="kicker" data-reveal>Nosso time</p>
+      <h2 id="coaches-title" class="display h-lg mt-4" data-reveal style="--d:80ms">
+        Por trás de cada corrida, <span class="text-pink">existe uma equipe.</span>
+      </h2>
+    </div>
+
+    <div class="mt-16 grid gap-24 md:mt-24 md:gap-32">
+      {
+        coaches.map((c, i) => (
+          <article class:list={['coach', i % 2 === 1 && 'coach--flip']} aria-labelledby={`coach-${c.id}`}>
+            <figure class="coach__photo" data-reveal>
+              <span class="coach__ghost display" aria-hidden="true">
+                {c.name}
+              </span>
+              <div class="coach__frame grain">
+                <Image
+                  src={c.photo}
+                  alt={c.photoAlt}
+                  widths={[212]}
+                  sizes="(min-width: 768px) 360px, 70vw"
+                  class="h-full w-full object-cover object-top"
+                />
+              </div>
+              <span class="coach__index display" aria-hidden="true">
+                {String(i + 1).padStart(2, '0')}
+              </span>
+            </figure>
+
+            <div class="coach__info" data-reveal style="--d:120ms">
+              <p class="kicker text-orange!">{c.role}</p>
+              <h3 id={`coach-${c.id}`} class="display h-md mt-2">
+                {c.name}
+              </h3>
+              <p class="mt-6 max-w-xl text-lg leading-relaxed text-bone/85">{c.bio}</p>
+
+              <div class="coach__lists">
+                <div>
+                  <h4 class="coach__h">Formação</h4>
+                  <ul class="coach__ul">
+                    {c.credentials.map((x) => (
+                      <li>{x}</li>
+                    ))}
+                  </ul>
+                </div>
+                <div>
+                  <h4 class="coach__h">Na corrida</h4>
+                  <ul class="coach__ul">
+                    {c.highlights.map((x) => (
+                      <li>{x}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+
+              {c.registry ? (
+                <p class="mt-6 text-sm font-bold text-bone/70">{c.registry}</p>
+              ) : (
+                registryLabel[c.id] && <p class="tag-note mt-6">{registryLabel[c.id]} a confirmar</p>
+              )}
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .coaches {
+    background: var(--color-night);
+  }
+  .coach {
+    display: grid;
+    gap: 2.5rem;
+  }
+  @media (min-width: 48rem) {
+    .coach {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      align-items: center;
+      gap: 4rem;
+    }
+    .coach--flip .coach__photo {
+      order: 2;
+    }
+  }
+
+  .coach__photo {
+    position: relative;
+    width: min(100%, 22rem);
+    margin-inline: auto;
+  }
+  @media (min-width: 48rem) {
+    .coach__photo {
+      margin-inline: 0;
+    }
+    .coach--flip .coach__photo {
+      justify-self: end;
+    }
+  }
+  .coach__frame {
+    position: relative;
+    aspect-ratio: 3 / 4.2;
+    overflow: hidden;
+    border-radius: 999px 999px 18px 18px; /* arco, como o ícone da marca */
+    border: 1.5px solid rgb(234 39 193 / 0.5);
+    z-index: 1;
+  }
+  .coach__ghost {
+    position: absolute;
+    left: 50%;
+    top: 46%;
+    transform: translate(-50%, -50%) rotate(-90deg);
+    font-size: clamp(5rem, 22vw, 9rem);
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgb(244 241 237 / 0.1);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .coach__index {
+    position: absolute;
+    right: -0.6rem;
+    bottom: -1.4rem;
+    z-index: 2;
+    font-size: 4.5rem;
+    color: var(--color-orange);
+  }
+
+  .coach__lists {
+    display: grid;
+    gap: 1.5rem;
+    margin-top: 2rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--color-line);
+  }
+  @media (min-width: 40rem) {
+    .coach__lists {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .coach__h {
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-mute);
+  }
+  .coach__ul {
+    margin-top: 0.75rem;
+    display: grid;
+    gap: 0.55rem;
+  }
+  .coach__ul li {
+    position: relative;
+    padding-left: 1.1rem;
+    font-size: 0.9875rem;
+    line-height: 1.45;
+    color: rgb(244 241 237 / 0.9);
+  }
+  .coach__ul li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.55em;
+    width: 0.55rem;
+    height: 2px;
+    background: var(--color-pink);
+  }
+</style>

@@ -1,0 +1,118 @@
+---
+import { journey } from '../data/content';
+import { site } from '../config/site';
+---
+
+<section id="treinamento" class="journey" aria-labelledby="journey-title">
+  <div class="wrap py-24 md:py-32">
+    <div class="grid gap-6 lg:grid-cols-12 lg:items-end">
+      <div class="lg:col-span-7">
+        <p class="kicker" data-reveal>Treinamento</p>
+        <h2 id="journey-title" class="display h-lg mt-4" data-reveal style="--d:80ms">
+          Sua jornada.<br /><span class="text-pink">Do seu jeito.</span>
+        </h2>
+      </div>
+      <div class="lg:col-span-5 lg:justify-self-end" data-reveal style="--d:140ms">
+        <p class="max-w-md text-lg leading-relaxed text-bone/85">
+          {`Corrida, fortalecimento e nutrição no mesmo acompanhamento — no treino em grupo, individual ou pela planilha no ${site.trainingApp}.`}
+        </p>
+        <p class="tag-note mt-5">Etapas em validação com a equipe</p>
+      </div>
+    </div>
+
+    <ol class="steps mt-16 md:mt-24">
+      {
+        journey.map((s, i) => (
+          <li class="step" data-reveal style={`--d:${i * 110}ms`}>
+            <span class="step__marker display" aria-hidden="true">
+              {s.n}
+            </span>
+            <h3 class="step__title display">{s.title}</h3>
+            <p class="step__text">{s.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .journey {
+    position: relative;
+    background: var(--color-night-2);
+    border-top: 1px solid var(--color-line);
+  }
+  .steps {
+    position: relative;
+    display: grid;
+    gap: 2.75rem;
+    padding-left: 3.75rem;
+  }
+  /* Linha de percurso */
+  .steps::before {
+    content: '';
+    position: absolute;
+    left: 1.35rem;
+    top: 0.5rem;
+    bottom: 0.5rem;
+    width: 3px;
+    border-radius: 3px;
+    background: linear-gradient(var(--color-pink), var(--color-orange));
+  }
+  @media (min-width: 64rem) {
+    .steps {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2.5rem;
+      padding-left: 0;
+      padding-top: 5rem;
+    }
+    .steps::before {
+      left: 1.5rem;
+      right: 0;
+      top: 1.65rem;
+      bottom: auto;
+      width: auto;
+      height: 3px;
+      background: linear-gradient(90deg, var(--color-pink), var(--color-orange));
+    }
+  }
+  .step {
+    position: relative;
+  }
+  .step__marker {
+    position: absolute;
+    left: -3.75rem;
+    top: -0.35rem;
+    display: grid;
+    place-items: center;
+    width: 2.9rem;
+    height: 2.9rem;
+    border-radius: 999px;
+    background: var(--color-night-2);
+    border: 2.5px solid var(--color-pink);
+    font-size: 1.15rem;
+    color: var(--color-bone);
+  }
+  .step:nth-child(even) .step__marker {
+    border-color: var(--color-orange);
+  }
+  @media (min-width: 64rem) {
+    .step__marker {
+      left: 0;
+      top: -5rem;
+      width: 3.3rem;
+      height: 3.3rem;
+      font-size: 1.3rem;
+    }
+  }
+  .step__title {
+    font-size: 2.1rem;
+  }
+  .step__text {
+    margin-top: 0.6rem;
+    max-width: 18rem;
+    font-size: 1rem;
+    line-height: 1.55;
+    color: rgb(244 241 237 / 0.8);
+  }
+</style>
