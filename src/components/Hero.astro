@@ -3,7 +3,7 @@
  * Hero "THE RUN" — tipografia + percurso (a marca é a protagonista).
  *
  * Scroll nativo (seção alta + sticky, nada é travado). Conforme a pessoa rola:
- *  START    → título gigante, painel de corrida (distância / pace / tempo) zerado, CTAs.
+ *  START    → título gigante, painel de corrida (distância / tempo) zerado, CTAs.
  *  MOVEMENT → a linha de percurso pink/laranja se desenha, o contador corre e os três pilares
  *             (Corrida, Fortalecimento, Nutrição) passam como checkpoints de km.
  *  ARRIVAL  → 5,00 km: "O seu ritmo. A nossa equipe." com o trio da equipe; a linha sai pela
@@ -52,10 +52,6 @@ const markers = [1, 2, 3, 4, 5];
       <div>
         <dt>Distância</dt>
         <dd><span data-km>0,00</span><small>km</small></dd>
-      </div>
-      <div>
-        <dt>Pace</dt>
-        <dd>5'15"<small>/km</small></dd>
       </div>
       <div>
         <dt>Tempo</dt>
@@ -215,7 +211,7 @@ const markers = [1, 2, 3, 4, 5];
     right: 1.25rem;
     z-index: 4;
     display: grid;
-    grid-template-columns: 1.2fr 1fr 1fr;
+    grid-template-columns: 1fr 1fr;
     border-top: 1px solid rgb(244 241 237 / 0.16);
     border-bottom: 1px solid rgb(244 241 237 / 0.16);
   }
@@ -229,7 +225,7 @@ const markers = [1, 2, 3, 4, 5];
   @media (min-width: 64rem) {
     .hud {
       left: auto;
-      width: 30rem;
+      width: 22rem;
     }
   }
   .hud > div {
@@ -504,7 +500,7 @@ const markers = [1, 2, 3, 4, 5];
       const mo = String(ramp(0.12, 0.2, p));
       marks.forEach((m) => (m.style.opacity = mo));
 
-      // Contador: 5 km em 0,82 do percurso; pace 5'15"/km
+      // Contador: 5 km em 0,82 do percurso; o tempo é ilustrativo (5'15" por km, não exibido)
       const km = clamp(r / 0.82) * 5;
       kmEl.textContent = km.toFixed(2).replace('.', ',');
       const secs = Math.round(km * 315);

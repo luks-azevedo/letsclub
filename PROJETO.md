@@ -28,8 +28,8 @@ npm run build      # astro check + build estático em dist/
 - **Cores oficiais medidas na logo:** laranja `#FC652E`, pink `#EA27C1` (prevalecem sobre as do prompt).
 - **Tipografia:** Barlow Condensed 800 itálico (títulos) + Manrope (textos), servidas pelo próprio site.
 - **Hero "THE RUN" — tipografia + percurso** (escolhida pelo cliente entre 5 propostas; a versão 2.5D com foto
-  ficou suave demais com fotos de ~540 px). Título gigante, painel de corrida (distância, pace ilustrativo 5'15"/km,
-  tempo) que corre com o scroll, linha de percurso pink/laranja com marcas de 1 a 5 km, os três pilares (Corrida,
+  ficou suave demais com fotos de ~540 px). Título gigante, painel de corrida (distância e tempo
+  ilustrativo) que corre com o scroll, linha de percurso pink/laranja com marcas de 1 a 5 km, os três pilares (Corrida,
   Fortalecimento, Nutrição) como checkpoints e chegada aos 5 km com o trio da equipe. Scroll nativo (seção alta +
   sticky); estática com "reduzir movimento". Evolução futura sugerida: hero em formato "Stories" ou vídeo em loop
   quando houver vídeos originais.
