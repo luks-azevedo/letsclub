@@ -8,7 +8,8 @@ const domain = site.domain.trim().replace(/\/+$/, '');
 export default defineConfig({
   // O sitemap só é gerado quando `domain` estiver preenchido em src/config/site.ts.
   site: domain || undefined,
-  integrations: domain ? [sitemap()] : [],
+  // Protótipos (/hero-a, /hero-b, /hero-c) ficam fora do sitemap.
+  integrations: domain ? [sitemap({ filter: (page) => !/\/hero-[a-z]/.test(page) })] : [],
   output: 'static',
   build: { format: 'file', inlineStylesheets: 'auto' },
   fonts: [

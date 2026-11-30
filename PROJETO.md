@@ -55,3 +55,16 @@ horizontal em 375 px; todos os links do WhatsApp com o número e as mensagens ce
 - [ ] **Cidade e locais/horários dos treinos** (rodapé e dados estruturados).
 - [ ] Validar as 4 etapas da jornada e os planos/valores reais.
 - [x] Publicado em https://letsclub.apresenta.workers.dev (repo luks-azevedo/letsclub). Trocar `domain` se houver domínio próprio.
+
+## Protótipos de hero (comparação, nov/2026)
+
+Rotas isoladas, fora do Google e do sitemap, com a seção real "A Let's" logo abaixo e um seletor A · B · C · v1:
+
+| Rota | Conceito | Arquivo | Material |
+| --- | --- | --- | --- |
+| `/hero-a` | Run the Line — só tipografia + linha (título em contorno que acende; pista oval) | `src/components/proto/HeroLine.astro` | nenhum |
+| `/hero-b` | The Runner — uma foto P&B em painel diagonal → tela cheia → faixa que vira a linha | `src/components/proto/HeroRunner.astro` | 1 foto de atleta em alta (**placeholder Unsplash**) |
+| `/hero-c` | The Community — foto do grupo dentro do arco do ícone, duotone pink/laranja, abre até a tela cheia | `src/components/proto/HeroCommunity.astro` | 1 foto real do grupo (**placeholder Unsplash**) |
+
+Placeholders: Jorgen Hendriksen (B) e Fitsum Admasu (C), Unsplash License, servidos pelo CDN do Unsplash.
+Utilitários compartilhados de scroll: `src/lib/scroll.ts`. A v1 publicada (`/`) não foi alterada.

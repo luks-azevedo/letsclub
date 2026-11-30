@@ -1,0 +1,403 @@
+---
+/**
+ * PROTÓTIPO A — RUN THE LINE
+ * O protagonista é o percurso. Sem fotografia.
+ *  1. Título em zigue-zague, só em contorno. A linha pink passa por entre as palavras e cada palavra
+ *     "acende" (preenche) quando a linha passa por ela.
+ *  2. O título sai; a linha desenha uma pista oval (como a de atletismo) com checkpoints.
+ *  3. Dentro da pista: "O seu ritmo. A nossa equipe." A linha sai pela esquerda e vira a linha da seção seguinte.
+ */
+import { site } from '../../config/site';
+import { whatsappUrl } from '../../lib/whatsapp';
+
+const wa = whatsappUrl(site.whatsappMessages.general);
+const words = [
+  { text: 'Todo', side: 'l', top: 22, pass: 1 },
+  { text: 'começo', side: 'r', top: 31.5, pass: 1 },
+  { text: 'é um', side: 'l', top: 41, pass: 2 },
+  { text: 'movimento.', side: 'r', top: 50.5, pass: 2, pink: true },
+];
+---
+
+<section id="inicio" class="la" data-la aria-label="Início">
+  <div class="la__sticky">
+    <svg class="la__svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="la-grad" gradientUnits="userSpaceOnUse" x1="0" y1="20" x2="100" y2="90">
+          <stop offset="0" stop-color="#EA27C1"></stop>
+          <stop offset="1" stop-color="#FC652E"></stop>
+        </linearGradient>
+      </defs>
+      <!-- 1: passa entre as palavras (direita, volta, direita) -->
+      <path data-seg="0" class="la__path" d="M -4 30.6 C 30 29, 66 31.5, 90 33 C 103 34, 103 48, 90 49.6 C 60 51.5, 28 48.5, 10 50 C -3 51, -2 61, 12 61.5 C 40 62.5, 70 59.5, 88 59" vector-effect="non-scaling-stroke"></path>
+      <!-- 2: pista oval -->
+      <path data-seg="1" class="la__path" d="M 88 59 C 92 57, 91 52, 90 50 C 90 37, 72 28, 50 28 C 28 28, 10 37, 10 50 C 10 63, 28 72, 50 72 C 72 72, 90 63, 90 50" vector-effect="non-scaling-stroke"></path>
+      <!-- 3: saída para a próxima seção -->
+      <path data-seg="2" class="la__path" d="M 90 50 C 90 66, 52 76, 24 84 C 9 88.5, 5.4 92, 5.4 106" vector-effect="non-scaling-stroke"></path>
+    </svg>
+
+    <span class="la__dot" data-dot aria-hidden="true"></span>
+    <span class="la__cp la__cp--start" data-cp="start" aria-hidden="true">Start</span>
+    <span class="la__cp" data-cp="1" aria-hidden="true">Km 01</span>
+    <span class="la__cp" data-cp="2" aria-hidden="true">Km 02</span>
+    <span class="la__cp" data-cp="3" aria-hidden="true">Km 03</span>
+
+    <!-- Palavra fantasma durante a pista -->
+    <p class="la__ghost display" data-ghost aria-hidden="true">Movement</p>
+
+    <!-- 1. Título em contorno que acende -->
+    <h1 class="la__title" aria-label="Todo começo é um movimento.">
+      {
+        words.map((w, i) => (
+          <span
+            class:list={['la__word display', `la__word--${w.side}`, w.pink && 'la__word--pink']}
+            style={`top:${w.top}%`}
+            data-word={i}
+            data-pass={w.pass}
+            aria-hidden="true"
+          >
+            <span class="la__outline">{w.text}</span>
+            <span class="la__fill">{w.text}</span>
+          </span>
+        ))
+      }
+    </h1>
+
+    <p class="la__kicker kicker" data-kick>Let's Club · Assessoria esportiva</p>
+    <a href="#a-lets" class="la__scroll" data-scroll>
+      Deslize para começar
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"></path></svg>
+    </a>
+
+    <!-- 3. Dentro da pista -->
+    <div class="la__final" data-final>
+      <p class="la__final-kick">Corrida · Fortalecimento · Nutrição</p>
+      <h2 class="display la__final-title">
+        O seu ritmo.<br /><span class="text-pink">A nossa equipe.</span>
+      </h2>
+      <a href={wa} target="_blank" rel="noopener noreferrer" class="btn btn-pink mt-6">
+        Quero fazer parte
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .la {
+    position: relative;
+    height: 300svh;
+    background: var(--color-night);
+  }
+  .la__sticky {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+  }
+  .la__svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .la__path {
+    fill: none;
+    stroke: url(#la-grad);
+    stroke-width: 6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .la__dot {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 4;
+    width: 18px;
+    height: 18px;
+    margin: -9px 0 0 -9px;
+    border-radius: 999px;
+    background: var(--color-bone);
+    border: 4px solid var(--color-pink);
+    will-change: transform;
+  }
+  .la__cp {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 3;
+    padding: 0.2rem 0.5rem;
+    border-radius: 5px;
+    background: var(--color-orange);
+    color: var(--color-night);
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 800;
+    font-size: 0.875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transform: translate(-50%, calc(-100% - 12px)) scale(0.6);
+    opacity: 0;
+    transition:
+      opacity 0.3s,
+      transform 0.4s var(--ease-run);
+  }
+  .la__cp:global(.is-on) {
+    opacity: 1;
+    transform: translate(-50%, calc(-100% - 12px)) scale(1);
+  }
+  .la__cp--start {
+    background: var(--color-bone);
+    transform: translate(0, 14px);
+    opacity: 1;
+  }
+  .la__cp--start:global(.is-on) {
+    transform: translate(0, 14px);
+  }
+
+  .la__ghost {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    z-index: 0;
+    margin: 0;
+    font-size: clamp(7rem, 38vw, 26rem);
+    line-height: 1;
+    white-space: nowrap;
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgb(244 241 237 / 0.1);
+    transform: translate(10%, -50%);
+    opacity: 0;
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+
+  .la__title {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .la__word {
+    position: absolute;
+    display: block;
+    font-size: min(17.5vw, 9.2svh, 10rem);
+    line-height: 1;
+    will-change: transform, opacity;
+  }
+  .la__word--l {
+    left: 1.25rem;
+  }
+  .la__word--r {
+    right: 1.25rem;
+  }
+  @media (min-width: 48rem) {
+    .la__word--l {
+      left: 2.5rem;
+    }
+    .la__word--r {
+      right: 2.5rem;
+    }
+  }
+  @media (min-width: 64rem) {
+    .la__word--l {
+      left: 8vw;
+    }
+    .la__word--r {
+      right: 8vw;
+    }
+  }
+  .la__outline {
+    display: block;
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgb(244 241 237 / 0.55);
+  }
+  .la__fill {
+    position: absolute;
+    inset: 0;
+    color: var(--color-bone);
+    clip-path: inset(0 var(--r, 100%) 0 var(--l, 0));
+  }
+  .la__word--pink .la__fill {
+    color: var(--color-pink);
+  }
+
+  .la__kicker {
+    position: absolute;
+    left: 1.25rem;
+    top: 5.4rem;
+    z-index: 2;
+  }
+  .la__scroll {
+    position: absolute;
+    left: 1.25rem;
+    bottom: 4.6rem;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 800;
+    font-size: 1.15rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-bone);
+  }
+  @media (min-width: 48rem) {
+    .la__kicker,
+    .la__scroll {
+      left: 2.5rem;
+    }
+  }
+  @media (min-width: 64rem) {
+    .la__kicker,
+    .la__scroll {
+      left: 8vw;
+    }
+    .la__kicker {
+      top: 6.5rem;
+    }
+  }
+
+  .la__final {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: 3;
+    width: min(76vw, 52rem);
+    text-align: center;
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .la__final:global(.is-on) {
+    pointer-events: auto;
+  }
+  .la__final-kick {
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-mute);
+  }
+  .la__final-title {
+    margin-top: 0.6rem;
+    font-size: min(11.5vw, 8.5svh, 7rem);
+    line-height: 0.9;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .la {
+      height: 100svh;
+    }
+    .la__fill {
+      clip-path: none;
+    }
+    .la__dot,
+    .la__ghost,
+    .la__final {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import { onSectionProgress, stretchedPath, ramp, lerp } from '../../lib/scroll';
+
+  const el = document.querySelector<HTMLElement>('[data-la]');
+  if (el) {
+    const sticky = el.firstElementChild as HTMLElement;
+    const segs = [0, 1, 2].map((i) => stretchedPath(el.querySelector<SVGPathElement>(`[data-seg="${i}"]`)!, sticky));
+    const segPaths = [...el.querySelectorAll<SVGPathElement>('[data-seg]')];
+    const dot = el.querySelector<HTMLElement>('[data-dot]')!;
+    const cps = Object.fromEntries(
+      [...el.querySelectorAll<HTMLElement>('[data-cp]')].map((c) => [c.dataset.cp!, c]),
+    ) as Record<string, HTMLElement>;
+    const words = [...el.querySelectorAll<HTMLElement>('[data-word]')];
+    const ghost = el.querySelector<HTMLElement>('[data-ghost]')!;
+    const kick = el.querySelector<HTMLElement>('[data-kick]')!;
+    const scroll = el.querySelector<HTMLElement>('[data-scroll]')!;
+    const fin = el.querySelector<HTMLElement>('[data-final]')!;
+
+    // Janelas de progresso de cada trecho da linha
+    const W = [
+      [0, 0.4],
+      [0.46, 0.8],
+      [0.84, 1],
+    ];
+    const place = (node: HTMLElement, pt: { x: number; y: number }) => {
+      node.style.left = `${pt.x.toFixed(1)}px`;
+      node.style.top = `${pt.y.toFixed(1)}px`;
+    };
+
+    const measure = () => {
+      segs.forEach((s) => s.measure());
+      place(cps.start, { x: segs[0].point(0.035).x, y: segs[0].point(0.035).y });
+      place(cps['1'], segs[0].point(1));
+      place(cps['2'], segs[1].point(0.33));
+      place(cps['3'], segs[1].point(0.84));
+    };
+
+    const render = (p: number) => {
+      // Linha, trecho por trecho
+      const f = W.map(([a, b]) => Math.min(1, Math.max(0, (p - a) / (b - a))));
+      segs.forEach((s, i) => s.draw(f[i]));
+      // O trecho das palavras fica como rastro discreto enquanto a pista é desenhada
+      segPaths[0].style.opacity = String(1 - 0.8 * ramp(0.44, 0.56, p));
+      const active = p < W[1][0] ? 0 : p < W[2][0] ? 1 : 2;
+      const head = segs[active].point(Math.max(0.001, f[active]));
+      dot.style.transform = `translate(${head.x.toFixed(1)}px, ${head.y.toFixed(1)}px)`;
+      dot.style.opacity = p > 0.003 && p < 0.985 ? '1' : '0';
+
+      cps['1'].classList.toggle('is-on', f[0] >= 0.99);
+      cps['2'].classList.toggle('is-on', f[1] >= 0.33);
+      cps['3'].classList.toggle('is-on', f[1] >= 0.84);
+      cps.start.style.opacity = String(1 - ramp(0.4, 0.48, p));
+
+      // Palavras acendem quando a linha passa por elas
+      // passe 1 (esquerda → direita): 0 → 0.38 do 1º trecho; passe 2 (direita → esquerda): 0.42 → 0.75
+      words.forEach((w) => {
+        const pass = Number(w.dataset.pass);
+        const r = w.getBoundingClientRect();
+        const sw = sticky.clientWidth;
+        if (pass === 1) {
+          const x = lerp(0, sw, ramp(0, 0.38, f[0]));
+          const cut = Math.min(1, Math.max(0, (x - r.left) / r.width));
+          w.style.setProperty('--r', `${((1 - cut) * 100).toFixed(1)}%`);
+          w.style.setProperty('--l', '0%');
+        } else {
+          const x = lerp(sw, 0, ramp(0.42, 0.75, f[0]));
+          const cut = Math.min(1, Math.max(0, (r.right - x) / r.width));
+          w.style.setProperty('--l', `${((1 - cut) * 100).toFixed(1)}%`);
+          w.style.setProperty('--r', '0%');
+        }
+        // Saída: palavras voam para o lado de onde vieram
+        const out = ramp(0.42, 0.54, p);
+        const dir = w.classList.contains('la__word--l') ? -1 : 1;
+        w.style.transform = `translateX(${(dir * out * 120).toFixed(1)}%)`;
+        w.style.opacity = String(1 - out);
+      });
+
+      const k = 1 - ramp(0.04, 0.12, p);
+      kick.style.opacity = String(k);
+      scroll.style.opacity = String(k);
+
+      // Palavra fantasma durante a pista
+      const g = ramp(0.46, 0.56, p) * (1 - ramp(0.78, 0.86, p));
+      ghost.style.opacity = String(g);
+      ghost.style.transform = `translate(${lerp(10, -60, ramp(0.44, 0.86, p)).toFixed(1)}%, -50%)`;
+
+      // Final dentro da pista
+      const fo = ramp(0.76, 0.86, p);
+      fin.style.opacity = String(fo);
+      fin.style.transform = `translate(-50%, calc(-50% + ${((1 - fo) * 24).toFixed(1)}px))`;
+      fin.classList.toggle('is-on', fo > 0.6);
+    };
+
+    onSectionProgress(el, render, measure);
+  }
+</script>

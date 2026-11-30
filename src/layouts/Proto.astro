@@ -1,0 +1,115 @@
+---
+/**
+ * Layout dos protótipos de hero (/hero-a, /hero-b, /hero-c).
+ * Fora do Google (noindex) e do sitemap. Mostra a hero + a seção real "A Let's" logo abaixo,
+ * para avaliar a transição, e um seletor fixo para alternar entre as versões.
+ */
+import Base from './Base.astro';
+import About from '../components/About.astro';
+import { site } from '../config/site';
+import { whatsappUrl } from '../lib/whatsapp';
+
+interface Props {
+  id: 'a' | 'b' | 'c';
+  name: string;
+}
+const { id, name } = Astro.props;
+const versions = [
+  { id: 'a', label: 'A', href: '/hero-a', title: 'Run the Line' },
+  { id: 'b', label: 'B', href: '/hero-b', title: 'The Runner' },
+  { id: 'c', label: 'C', href: '/hero-c', title: 'The Community' },
+];
+---
+
+<Base title={`Protótipo ${id.toUpperCase()} — ${name} | Let's Club`} noindex>
+  <header class="ph" data-ph>
+    <div class="wrap flex h-16 items-center justify-between md:h-20">
+      <a href="/" class="flex items-center gap-2.5" aria-label="Let's Club — site atual">
+        <img src="/images/logo-icon-h80.webp" alt="" width="80" height="80" class="h-8 w-auto md:h-9" />
+        <img src="/images/logo-word-h80.webp" alt="" width="98" height="80" class="h-8 w-auto md:h-9" />
+      </a>
+      <a href={whatsappUrl(site.whatsappMessages.contact)} target="_blank" rel="noopener noreferrer" class="btn btn-pink min-h-10! px-4! text-[0.95rem]!">
+        Comece a correr
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <slot />
+    <About />
+  </main>
+
+  <nav class="switch" aria-label="Protótipos de hero">
+    <span class="switch__label">Hero</span>
+    {
+      versions.map((v) => (
+        <a href={v.href} aria-current={v.id === id ? 'page' : undefined} title={v.title}>
+          {v.label}
+        </a>
+      ))
+    }
+    <a href="/" title="Site publicado (v1)">v1</a>
+  </nav>
+</Base>
+
+<style>
+  .ph {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    transition:
+      background-color 0.3s,
+      backdrop-filter 0.3s;
+  }
+  .ph:global(.is-solid) {
+    background: rgb(11 11 13 / 0.8);
+    backdrop-filter: blur(12px);
+  }
+  .switch {
+    position: fixed;
+    left: 50%;
+    bottom: 0.9rem;
+    z-index: 70;
+    display: flex;
+    align-items: center;
+    gap: 0.2rem;
+    padding: 0.3rem;
+    border-radius: 999px;
+    background: rgb(244 241 237 / 0.94);
+    color: var(--color-night);
+    transform: translateX(-50%);
+    box-shadow: 0 10px 30px -10px rgb(0 0 0 / 0.6);
+  }
+  .switch__label {
+    padding: 0 0.55rem 0 0.7rem;
+    font-size: 0.6875rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #55555c;
+  }
+  .switch a {
+    display: grid;
+    place-items: center;
+    min-width: 2.5rem;
+    height: 2.5rem;
+    padding: 0 0.5rem;
+    border-radius: 999px;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 800;
+    font-size: 1.05rem;
+  }
+  .switch a[aria-current='page'] {
+    background: var(--color-pink);
+  }
+</style>
+
+<script>
+  const ph = document.querySelector<HTMLElement>('[data-ph]');
+  if (ph) {
+    const u = () => ph.classList.toggle('is-solid', scrollY > 40);
+    u();
+    addEventListener('scroll', u, { passive: true });
+  }
+</script>

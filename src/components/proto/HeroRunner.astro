@@ -1,0 +1,319 @@
+---
+/**
+ * PROTÓTIPO B — THE RUNNER
+ * Uma única fotografia, bem usada. Movimento cinematográfico e deliberado:
+ *  1. Painel com recorte diagonal saindo pela borda; o corredor avança devagar com o scroll e a linha
+ *     pink nasce atrás dele como rastro.
+ *  2. O painel se abre em tela cheia (push).
+ *  3. O painel se fecha numa faixa vertical fina que vira a linha de percurso pink da seção seguinte;
+ *     surge "O seu ritmo. A nossa equipe."
+ *
+ * FOTO PROVISÓRIA: "A runner is captured in motion" — Jorgen Hendriksen / Unsplash (Unsplash License),
+ * servida pelo CDN do Unsplash já em P&B. Trocar por uma foto da Let's Club em alta.
+ */
+import { site } from '../../config/site';
+import { whatsappUrl } from '../../lib/whatsapp';
+
+const base = 'https://images.unsplash.com/photo-1744706908605-ac30eb45f98c';
+const fx = 'q=72&auto=format&fit=crop&sat=-100&con=30&exp=-20';
+const srcset = [640, 960, 1400, 1920].map((w) => `${base}?w=${w}&${fx} ${w}w`).join(', ');
+const wa = whatsappUrl(site.whatsappMessages.general);
+---
+
+<section id="inicio" class="lb" data-lb aria-label="Início">
+  <div class="lb__sticky">
+    <!-- Painel da foto (recorte animado por clip-path) -->
+    <div class="lb__panel" data-panel>
+      <img
+        src={`${base}?w=960&${fx}`}
+        srcset={srcset}
+        sizes="100vw"
+        alt="Corredor de perfil em movimento, em preto e branco (foto provisória)"
+        class="lb__img"
+        data-img
+        fetchpriority="high"
+        decoding="async"
+      />
+      <span class="lb__shade" aria-hidden="true"></span>
+      <span class="lb__tint" data-tint aria-hidden="true"></span>
+    </div>
+
+    <!-- Linha de rastro -->
+    <svg class="lb__svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="lb-grad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#FC652E"></stop>
+          <stop offset="1" stop-color="#EA27C1"></stop>
+        </linearGradient>
+      </defs>
+      <path data-trail class="lb__trail" d="M -4 47 C 18 47, 34 45.5, 52 46.5" vector-effect="non-scaling-stroke"></path>
+    </svg>
+
+    <p class="lb__kick kicker" data-kick>Let's Club · Corrida · Fortalecimento · Nutrição</p>
+
+    <h1 class="lb__title display" data-title aria-label="Correr é só o começo.">
+      <span class="lb__line" data-line><span>Correr é só</span></span>
+      <span class="lb__line text-pink" data-line><span>o começo.</span></span>
+    </h1>
+
+    <p class="lb__note tag-note" data-note>Foto provisória · Unsplash</p>
+
+    <!-- Final -->
+    <div class="lb__final" data-final>
+      <h2 class="display lb__final-title">
+        O seu ritmo.<br /><span class="text-pink">A nossa equipe.</span>
+      </h2>
+      <p class="lb__final-text">Treino, acompanhamento e uma equipe que corre com você em cada etapa.</p>
+      <a href={wa} target="_blank" rel="noopener noreferrer" class="btn btn-pink mt-7">
+        Quero fazer parte
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .lb {
+    position: relative;
+    height: 290svh;
+    background: var(--color-night);
+  }
+  .lb__sticky {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+  }
+  .lb__panel {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: #111;
+    will-change: clip-path;
+  }
+  .lb__img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 56% 50%;
+    transform-origin: 56% 52%;
+    will-change: transform;
+  }
+  .lb__shade {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(to top, rgb(11 11 13 / 0.85), rgb(11 11 13 / 0) 45%),
+      radial-gradient(120% 80% at 60% 45%, transparent 40%, rgb(11 11 13 / 0.55) 100%);
+  }
+  .lb__tint {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(var(--color-pink), var(--color-orange));
+    opacity: 0;
+  }
+
+  .lb__svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    overflow: visible;
+  }
+  .lb__trail {
+    fill: none;
+    stroke: url(#lb-grad);
+    stroke-width: 5;
+    stroke-linecap: round;
+  }
+
+  .lb__kick {
+    position: absolute;
+    top: 5.25rem;
+    left: 1.25rem;
+    right: 1.25rem;
+    z-index: 3;
+    font-size: 0.875rem;
+  }
+  .lb__title {
+    position: absolute;
+    left: 1.25rem;
+    right: 1.25rem;
+    bottom: 5.5rem;
+    z-index: 3;
+    margin: 0;
+    font-size: min(16vw, 8.6svh, 10rem);
+    line-height: 0.88;
+  }
+  .lb__line {
+    display: block;
+    overflow: hidden;
+    padding-right: 0.08em;
+  }
+  .lb__line > span {
+    display: block;
+    will-change: transform;
+  }
+  .lb__note {
+    position: absolute;
+    right: 1.25rem;
+    top: 8rem;
+    z-index: 3;
+    background: rgb(11 11 13 / 0.6);
+  }
+
+  .lb__final {
+    position: absolute;
+    left: 3rem;
+    right: 1.25rem;
+    top: 50%;
+    z-index: 3;
+    transform: translateY(-50%);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .lb__final:global(.is-on) {
+    pointer-events: auto;
+  }
+  .lb__final-title {
+    font-size: min(14vw, 8svh, 7.5rem);
+    line-height: 0.88;
+  }
+  .lb__final-text {
+    margin-top: 1.25rem;
+    max-width: 24rem;
+    font-size: 1.0625rem;
+    line-height: 1.5;
+    color: rgb(244 241 237 / 0.85);
+  }
+
+  @media (min-width: 48rem) {
+    .lb__kick,
+    .lb__title {
+      left: 2.5rem;
+    }
+    .lb__final {
+      left: 5rem;
+    }
+  }
+  @media (min-width: 64rem) {
+    .lb__kick {
+      top: 6.5rem;
+      left: 8vw;
+      right: auto;
+      max-width: 22rem;
+    }
+    .lb__title {
+      left: 8vw;
+      right: auto;
+      bottom: auto;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: min(9.5vw, 13svh, 11rem);
+    }
+    .lb__note {
+      top: auto;
+      bottom: 1.5rem;
+      right: 2.5rem;
+    }
+    .lb__final {
+      left: 8vw;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lb {
+      height: 100svh;
+    }
+    .lb__final {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import { onSectionProgress, stretchedPath, ramp, lerp } from '../../lib/scroll';
+
+  const el = document.querySelector<HTMLElement>('[data-lb]');
+  if (el) {
+    const sticky = el.firstElementChild as HTMLElement;
+    const panel = el.querySelector<HTMLElement>('[data-panel]')!;
+    const img = el.querySelector<HTMLElement>('[data-img]')!;
+    const tint = el.querySelector<HTMLElement>('[data-tint]')!;
+    const trail = stretchedPath(el.querySelector<SVGPathElement>('[data-trail]')!, sticky);
+    const trailEl = el.querySelector<SVGPathElement>('[data-trail]')!;
+    const lines = [...el.querySelectorAll<HTMLElement>('[data-line] > span')];
+    const kick = el.querySelector<HTMLElement>('[data-kick]')!;
+    const note = el.querySelector<HTMLElement>('[data-note]')!;
+    const fin = el.querySelector<HTMLElement>('[data-final]')!;
+
+    let W = 0;
+    let H = 0;
+    let desk = false;
+    let stripX = 20;
+    const measure = () => {
+      W = sticky.clientWidth;
+      H = sticky.clientHeight;
+      desk = W >= 1024;
+      // A faixa final fica exatamente onde começa a linha da seção "A Let's"
+      stripX = W >= 768 ? 40 : 20;
+      trail.measure();
+    };
+
+    // Retângulo do painel (x1, y1, x2, y2) e o tamanho do corte diagonal
+    type Box = { x1: number; y1: number; x2: number; y2: number; cut: number };
+    const startBox = (): Box =>
+      desk
+        ? { x1: W * 0.44, y1: 0, x2: W, y2: H, cut: W * 0.08 }
+        : { x1: W * 0.12, y1: H * 0.13, x2: W, y2: H * 0.74, cut: W * 0.18 };
+    const fullBox = (): Box => ({ x1: 0, y1: 0, x2: W, y2: H, cut: 0 });
+    const stripBox = (): Box => ({ x1: stripX, y1: 0, x2: stripX + 3, y2: H, cut: 0 });
+    const mix = (a: Box, b: Box, t: number): Box => ({
+      x1: lerp(a.x1, b.x1, t),
+      y1: lerp(a.y1, b.y1, t),
+      x2: lerp(a.x2, b.x2, t),
+      y2: lerp(a.y2, b.y2, t),
+      cut: lerp(a.cut, b.cut, t),
+    });
+    const poly = (b: Box) =>
+      `polygon(${(b.x1 + b.cut).toFixed(1)}px ${b.y1.toFixed(1)}px, ${b.x2.toFixed(1)}px ${b.y1.toFixed(1)}px, ${b.x2.toFixed(1)}px ${b.y2.toFixed(1)}px, ${b.x1.toFixed(1)}px ${b.y2.toFixed(1)}px, ${b.x1.toFixed(1)}px ${(b.y1 + b.cut).toFixed(1)}px)`;
+
+    const render = (p: number) => {
+      // 1 → 2 → 3: painel inicial, tela cheia, faixa
+      const open = ramp(0.36, 0.56, p);
+      const close = ramp(0.62, 0.84, p);
+      const box = close > 0 ? mix(fullBox(), stripBox(), close) : mix(startBox(), fullBox(), open);
+      panel.style.clipPath = poly(box);
+
+      // Corredor avança devagar (o painel e a imagem andam em velocidades diferentes)
+      const s = lerp(1.2, 1.04, ramp(0, 0.6, p));
+      const tx = lerp(-6, 5, ramp(0, 0.6, p));
+      img.style.transform = `translateX(${tx.toFixed(2)}%) scale(${s.toFixed(3)})`;
+      tint.style.opacity = String(ramp(0.66, 0.8, p));
+
+      // Rastro pink atrás do corredor
+      trail.draw(ramp(0.04, 0.34, p));
+      trailEl.style.opacity = String(1 - ramp(0.5, 0.62, p));
+
+      // Título sai por baixo da máscara
+      lines.forEach((l, i) => {
+        const t = ramp(0.3 + i * 0.04, 0.42 + i * 0.04, p);
+        l.style.transform = `translateY(${(t * 105).toFixed(1)}%)`;
+      });
+      const k = 1 - ramp(0.28, 0.4, p);
+      kick.style.opacity = String(k);
+      note.style.opacity = String(k);
+
+      // Final
+      const fo = ramp(0.8, 0.92, p);
+      fin.style.opacity = String(fo);
+      fin.style.transform = `translateY(calc(-50% + ${((1 - fo) * 28).toFixed(1)}px))`;
+      fin.classList.toggle('is-on', fo > 0.6);
+    };
+
+    onSectionProgress(el, render, measure);
+  }
+</script>

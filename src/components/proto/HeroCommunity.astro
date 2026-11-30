@@ -1,0 +1,310 @@
+---
+/**
+ * PROTÓTIPO C — THE COMMUNITY
+ * Emoção e pertencimento: o visitante "entra" na equipe.
+ *  1. A foto do grupo aparece dentro de um arco — a mesma forma do ícone da Let's Club — com
+ *     "Você não precisa correr sozinho."
+ *  2. Com o scroll o arco se abre até ocupar a tela (o visitante entra na cena), a foto ganha profundidade
+ *     e a linha de percurso pink desce pela estrada entre os corredores.
+ *  3. Surge "O seu ritmo. A nossa equipe."; a foto escurece e se funde com a seção seguinte.
+ * Tratamento: P&B (CDN) + duotone pink→laranja por mesclagem (cores da marca).
+ *
+ * FOTO PROVISÓRIA: "Silhouette of three women running" — Fitsum Admasu / Unsplash (Unsplash License).
+ * Trocar por uma foto ou vídeo curto de um treino real da Let's Club.
+ */
+import { site } from '../../config/site';
+import { whatsappUrl } from '../../lib/whatsapp';
+
+const base = 'https://images.unsplash.com/photo-1552674605-db6ffd4facb5';
+const fx = 'q=72&auto=format&fit=crop&sat=-100&con=25';
+const srcset = [640, 960, 1400, 1920].map((w) => `${base}?w=${w}&${fx} ${w}w`).join(', ');
+const wa = whatsappUrl(site.whatsappMessages.general);
+---
+
+<section id="inicio" class="lc" data-lc aria-label="Início">
+  <div class="lc__sticky">
+    <div class="lc__window" data-win>
+      <img
+        src={`${base}?w=960&${fx}`}
+        srcset={srcset}
+        sizes="100vw"
+        alt="Três corredoras em silhueta correndo juntas numa estrada, contra o sol (foto provisória)"
+        class="lc__img"
+        data-img
+        fetchpriority="high"
+        decoding="async"
+      />
+      <span class="lc__duo" aria-hidden="true"></span>
+      <span class="lc__shade" data-shade aria-hidden="true"></span>
+    </div>
+
+    <svg class="lc__svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="lc-grad" gradientUnits="userSpaceOnUse" x1="0" y1="62" x2="0" y2="100">
+          <stop offset="0" stop-color="#F4F1ED"></stop>
+          <stop offset="0.55" stop-color="#F4F1ED"></stop>
+          <stop offset="1" stop-color="#EA27C1"></stop>
+        </linearGradient>
+      </defs>
+      <!-- desce pela estrada, entre as corredoras, e sai pela esquerda para a próxima seção -->
+      <path data-route class="lc__route" d="M 50 62 C 50 72, 49 80, 40 88 C 28 98, 5.4 96, 5.4 106" vector-effect="non-scaling-stroke"></path>
+    </svg>
+
+    <div class="lc__head" data-head>
+      <p class="kicker">Let's Club · Comunidade</p>
+      <h1 class="display lc__title">
+        Você não precisa<br /><span class="text-pink">correr sozinho.</span>
+      </h1>
+    </div>
+
+    <p class="lc__note tag-note" data-note>Foto provisória · Unsplash</p>
+    <a href="#a-lets" class="lc__scroll" data-scroll>
+      Entre na equipe
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"></path></svg>
+    </a>
+
+    <div class="lc__final" data-final>
+      <h2 class="display lc__final-title">
+        O seu ritmo.<br /><span class="text-pink">A nossa equipe.</span>
+      </h2>
+      <p class="lc__final-text">Corrida, fortalecimento e nutrição, com uma equipe que acompanha cada etapa.</p>
+      <a href={wa} target="_blank" rel="noopener noreferrer" class="btn btn-pink mt-7">
+        Quero fazer parte
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .lc {
+    position: relative;
+    height: 280svh;
+    background: var(--color-night);
+  }
+  .lc__sticky {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+  }
+  .lc__window {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: #111;
+    will-change: clip-path;
+  }
+  .lc__img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 60%;
+    transform-origin: 50% 62%;
+    will-change: transform;
+  }
+  /* Duotone da marca: preto fica preto, os claros viram pink → laranja */
+  .lc__duo {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(170deg, #ea27c1 10%, #fc652e 85%);
+    mix-blend-mode: multiply;
+  }
+  .lc__shade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgb(11 11 13 / 0.25), rgb(11 11 13 / 0.1) 40%, rgb(11 11 13 / 0.9) 100%);
+  }
+
+  .lc__svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    overflow: visible;
+  }
+  .lc__route {
+    fill: none;
+    stroke: url(#lc-grad);
+    stroke-width: 4;
+    stroke-linecap: round;
+  }
+
+  .lc__head {
+    position: absolute;
+    left: 1.25rem;
+    right: 1.25rem;
+    top: 5.5rem;
+    z-index: 3;
+    will-change: transform, opacity;
+  }
+  .lc__title {
+    margin-top: 0.75rem;
+    font-size: min(14.5vw, 7.6svh, 8rem);
+    line-height: 0.88;
+  }
+  .lc__note {
+    position: absolute;
+    right: 1.25rem;
+    top: 5.3rem;
+    z-index: 3;
+    background: rgb(11 11 13 / 0.55);
+  }
+  .lc__scroll {
+    position: absolute;
+    left: 1.25rem;
+    bottom: 5rem;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 800;
+    font-size: 1.15rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .lc__final {
+    position: absolute;
+    left: 1.25rem;
+    right: 1.25rem;
+    top: 50%;
+    z-index: 3;
+    transform: translateY(-50%);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .lc__final:global(.is-on) {
+    pointer-events: auto;
+  }
+  .lc__final-title {
+    font-size: min(14.5vw, 8svh, 8rem);
+    line-height: 0.88;
+  }
+  .lc__final-text {
+    margin-top: 1.25rem;
+    max-width: 24rem;
+    font-size: 1.0625rem;
+    line-height: 1.5;
+    color: rgb(244 241 237 / 0.88);
+  }
+
+  @media (min-width: 48rem) {
+    .lc__head,
+    .lc__scroll,
+    .lc__final {
+      left: 2.5rem;
+    }
+  }
+  @media (min-width: 64rem) {
+    .lc__head {
+      left: 8vw;
+      right: auto;
+      top: 50%;
+      max-width: 38vw;
+      transform: translateY(-50%);
+    }
+    .lc__title {
+      font-size: min(7vw, 12svh, 9rem);
+    }
+    .lc__scroll {
+      left: 8vw;
+    }
+    .lc__note {
+      top: auto;
+      bottom: 1.5rem;
+      right: 2.5rem;
+    }
+    .lc__final {
+      left: 8vw;
+      right: auto;
+      max-width: 44rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lc {
+      height: 100svh;
+    }
+    .lc__final {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import { onSectionProgress, stretchedPath, ramp, lerp } from '../../lib/scroll';
+
+  const el = document.querySelector<HTMLElement>('[data-lc]');
+  if (el) {
+    const sticky = el.firstElementChild as HTMLElement;
+    const win = el.querySelector<HTMLElement>('[data-win]')!;
+    const img = el.querySelector<HTMLElement>('[data-img]')!;
+    const shade = el.querySelector<HTMLElement>('[data-shade]')!;
+    const route = stretchedPath(el.querySelector<SVGPathElement>('[data-route]')!, sticky);
+    const head = el.querySelector<HTMLElement>('[data-head]')!;
+    const note = el.querySelector<HTMLElement>('[data-note]')!;
+    const scroll = el.querySelector<HTMLElement>('[data-scroll]')!;
+    const fin = el.querySelector<HTMLElement>('[data-final]')!;
+
+    let W = 0;
+    let H = 0;
+    let desk = false;
+    const measure = () => {
+      W = sticky.clientWidth;
+      H = sticky.clientHeight;
+      desk = W >= 1024;
+      route.measure();
+    };
+
+    // Arco (como o ícone da marca): retângulo com o topo em semicírculo
+    const arch = (t: number) => {
+      // janela inicial
+      const w0 = desk ? Math.min(W * 0.36, H * 0.62) : W * 0.8;
+      const h0 = desk ? H * 0.74 : H * 0.5;
+      const cx0 = desk ? W * 0.7 : W / 2;
+      const top0 = desk ? (H - h0) / 2 + 20 : H * 0.36;
+      const l0 = cx0 - w0 / 2;
+      const r0 = W - (cx0 + w0 / 2);
+      const b0 = H - (top0 + h0);
+      const inset = (a: number) => lerp(a, 0, t);
+      const radius = lerp(w0 / 2, 0, t);
+      return `inset(${inset(top0).toFixed(1)}px ${inset(r0).toFixed(1)}px ${inset(b0).toFixed(1)}px ${inset(l0).toFixed(1)}px round ${radius.toFixed(1)}px ${radius.toFixed(1)}px ${lerp(18, 0, t).toFixed(1)}px ${lerp(18, 0, t).toFixed(1)}px)`;
+    };
+
+    const render = (p: number) => {
+      const open = ramp(0.08, 0.5, p);
+      win.style.clipPath = arch(open);
+      img.style.transform = `scale(${lerp(1.22, 1.02, ramp(0, 0.6, p)).toFixed(3)}) translateY(${lerp(0, -3, ramp(0.5, 1, p)).toFixed(2)}%)`;
+      shade.style.opacity = String(lerp(0.75, 1, ramp(0.55, 0.85, p)));
+      win.style.filter = '';
+      (win as HTMLElement).style.opacity = String(1 - 0.55 * ramp(0.7, 0.95, p));
+
+      // Título inicial sobe e sai
+      const out = ramp(0.36, 0.5, p);
+      head.style.opacity = String(1 - out);
+      head.style.transform = desk
+        ? `translateY(calc(-50% - ${(out * 60).toFixed(1)}px))`
+        : `translateY(${(-out * 60).toFixed(1)}px)`;
+      const k = 1 - ramp(0.04, 0.14, p);
+      note.style.opacity = String(k);
+      scroll.style.opacity = String(k);
+
+      // Linha de percurso pela estrada → próxima seção
+      route.draw(ramp(0.5, 0.98, p));
+
+      // Final
+      const fo = ramp(0.58, 0.72, p);
+      fin.style.opacity = String(fo);
+      fin.style.transform = `translateY(calc(-50% + ${((1 - fo) * 28).toFixed(1)}px))`;
+      fin.classList.toggle('is-on', fo > 0.6);
+    };
+
+    onSectionProgress(el, render, measure);
+  }
+</script>
